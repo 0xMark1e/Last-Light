@@ -1,0 +1,26 @@
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+public class Player : MonoBehaviour
+{
+    public float speed = 5f;
+    public Transform aim; // turns toward the mouse; holds the body sprite and the gun
+
+    Rigidbody2D body;
+    InputAction move;
+
+    void Awake()
+    {
+        body = GetComponent<Rigidbody2D>();
+        move = InputSystem.actions.FindAction("Move");
+    }
+
+    void Update()
+    {
+        Vector2 mouse = Camera.main.ScreenToWorldPoint(Mouse.current.position.ReadValue());
+        Vector2 dir = mouse - (Vector2)aim.position;
+        aim.rotation = Quaternion.Euler(0, 0, Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg);
+    }
+
+    void FixedUpdate() => body.linearVelocity = move.ReadValue<Vector2>() * speed;
+}
