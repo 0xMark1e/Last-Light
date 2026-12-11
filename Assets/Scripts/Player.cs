@@ -4,7 +4,8 @@ using UnityEngine.InputSystem;
 public class Player : MonoBehaviour
 {
     public float speed = 5f;
-    public Transform aim; // turns toward the mouse; holds the body sprite and the gun
+    public Transform aim; // turns toward the mouse; holds the gun
+    public SpriteRenderer sprite; // faces the camera, flips to look left or right
     public int wood;
     public int maxWood = 20;
 
@@ -31,6 +32,7 @@ public class Player : MonoBehaviour
         Vector2 mouse = Camera.main.ScreenToWorldPoint(Mouse.current.position.ReadValue());
         Vector2 dir = mouse - (Vector2)aim.position;
         aim.rotation = Quaternion.Euler(0, 0, Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg);
+        sprite.flipX = dir.x < 0;
     }
 
     void FixedUpdate() => body.linearVelocity = move.ReadValue<Vector2>() * speed;

@@ -7,6 +7,7 @@ public class Zombie : MonoBehaviour
     public float speed = 2f;
     public int biteDamage = 1;
     public float secondsBetweenBites = 1f;
+    public SpriteRenderer sprite; // faces the camera, flips to look left or right
 
     Rigidbody2D body;
     Transform player;
@@ -30,7 +31,7 @@ public class Zombie : MonoBehaviour
         }
         Vector2 dir = ((Vector2)player.position - body.position).normalized;
         body.linearVelocity = dir * speed;
-        body.rotation = Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg;
+        sprite.flipX = dir.x < 0;
     }
 
     void OnCollisionStay2D(Collision2D hit)
