@@ -1,0 +1,5 @@
+Sound credits:
+
+impact*.ogg              "Impact Sounds" by Kenney, www.kenney.nl (CC0)
+tick, switch, confirmation*.ogg   "Interface Sounds" by Kenney, www.kenney.nl (CC0)
+pistol, rifle, shotgun, groan_*.wav   generated for Last Light

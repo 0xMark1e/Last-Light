@@ -15,8 +15,16 @@ public class Player : MonoBehaviour
     void Awake()
     {
         body = GetComponent<Rigidbody2D>();
-        GetComponent<Health>().Died += Die;
         move = InputSystem.actions.FindAction("Move");
+        var sound = FindAnyObjectByType<Sound>();
+        var shake = Camera.main.GetComponent<CameraShake>();
+        var health = GetComponent<Health>();
+        health.Hurt += () =>
+        {
+            sound.Play(sound.playerHurt);
+            shake.Shake(0.3f, 0.25f);
+        };
+        health.Died += Die;
     }
 
     void Die()

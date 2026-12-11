@@ -3,12 +3,13 @@ using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
-// Health, ammo and wood bars in the top left, the clock at the top, and the win/lose screen.
+// Health, ammo and wood bars in the top left, the clock at the top, the win/lose screen,
+// and the pause screen (Esc to pause or resume, Q while paused to quit to the title screen).
 public class Hud : MonoBehaviour
 {
     public Image healthBar, ammoBar, woodBar;
     public Text healthText, ammoText, woodText, weaponText, clockText;
-    public GameObject endScreen;
+    public GameObject endScreen, pauseScreen;
     public Text endTitle, endDetail;
     public float secondsBeforeRestartAllowed = 1f; // so a held fire button doesn't skip the screen
 
@@ -16,10 +17,12 @@ public class Hud : MonoBehaviour
     Health health;
     Gun gun;
     GameClock clock;
+    Sound sound;
     float endedAt = -1;
 
     void Start()
     {
+        sound = FindAnyObjectByType<Sound>();
         player = FindAnyObjectByType<Player>();
         health = player.GetComponent<Health>();
         gun = player.GetComponentInChildren<Gun>();
@@ -45,10 +48,25 @@ public class Hud : MonoBehaviour
             endDetail.text = dead
                 ? $"The dead got you on {(clock.IsNight ? "night" : "day")} {clock.Night} of {clock.nights}"
                 : $"You held out for all {clock.nights} nights";
+            sound.Play(dead ? sound.lose : sound.win);
         }
         bool restart = Mouse.current.leftButton.wasPressedThisFrame || Keyboard.current.spaceKey.wasPressedThisFrame;
         if (endedAt >= 0 && Time.time > endedAt + secondsBeforeRestartAllowed && restart)
             SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+
+        if (endedAt < 0 && Keyboard.current.escapeKey.wasPressedThisFrame) SetPaused(!pauseScreen.activeSelf);
+        if (pauseScreen.activeSelf && Keyboard.current.qKey.wasPressedThisFrame)
+        {
+            SetPaused(false);
+            SceneManager.LoadScene("Menu");
+        }
+    }
+
+    void SetPaused(bool paused)
+    {
+        pauseScreen.SetActive(paused);
+        Time.timeScale = paused ? 0 : 1;
+        AudioListener.pause = paused;
     }
 
     static void Show(Image bar, Text text, int value, int max)

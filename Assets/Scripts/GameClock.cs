@@ -12,8 +12,10 @@ public class GameClock : MonoBehaviour
 
     public Light2D sun;
     public float dayBrightness = 1f;
-    public float nightBrightness = 0.3f;
+    public float nightBrightness = 0.15f;
     public Color nightColor = new(0.45f, 0.55f, 1f);
+    public Light2D lamp; // the small light around the player, fades in as it gets dark
+    public float lampBrightness = 0.8f;
 
     public int Night { get; private set; } = 1;
     public bool IsNight { get; private set; }
@@ -22,11 +24,14 @@ public class GameClock : MonoBehaviour
 
     float timeLeft;
     Color dayColor;
+    Sound sound;
 
     void Awake()
     {
         timeLeft = dayLength;
         dayColor = sun.color;
+        sound = FindAnyObjectByType<Sound>();
+        UpdateLight();
     }
 
     void Update()
@@ -43,6 +48,7 @@ public class GameClock : MonoBehaviour
         float darkness = IsNight ? 1 - fade : fade;
         sun.intensity = Mathf.Lerp(dayBrightness, nightBrightness, darkness);
         sun.color = Color.Lerp(dayColor, nightColor, darkness);
+        lamp.intensity = darkness * lampBrightness;
     }
 
     void NextPhase()
@@ -51,6 +57,7 @@ public class GameClock : MonoBehaviour
         {
             IsNight = true;
             timeLeft = nightLength;
+            sound.Play(sound.nightFalls);
         }
         else if (Night == nights)
         {
@@ -62,6 +69,7 @@ public class GameClock : MonoBehaviour
             IsNight = false;
             Night++;
             timeLeft = dayLength;
+            sound.Play(sound.dayBreaks);
             foreach (var pickup in FindObjectsByType<Pickup>(FindObjectsInactive.Include))
                 pickup.gameObject.SetActive(true);
         }

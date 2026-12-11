@@ -12,11 +12,17 @@ public class BarricadeBuilder : MonoBehaviour
     public Color blocked = new(1f, 0.3f, 0.3f, 0.4f);
 
     Player player;
+    Sound sound;
 
-    void Awake() => player = GetComponent<Player>();
+    void Awake()
+    {
+        player = GetComponent<Player>();
+        sound = FindAnyObjectByType<Sound>();
+    }
 
     void Update()
     {
+        if (Time.timeScale == 0) return; // paused
         Vector2 mouse = Camera.main.ScreenToWorldPoint(Mouse.current.position.ReadValue());
         Vector2 cell = new(Mathf.Round(mouse.x), Mathf.Round(mouse.y));
         ghost.enabled = player.wood >= woodCost && Vector2.Distance(cell, transform.position) <= reach;
@@ -29,6 +35,7 @@ public class BarricadeBuilder : MonoBehaviour
         {
             player.wood -= woodCost;
             Instantiate(barricadePrefab, cell, Quaternion.identity);
+            sound.Play(sound.build);
         }
     }
 
