@@ -133,6 +133,9 @@ MonoBehaviour:
   forgetDistance: 50
   sprite: {fileID: 6489503859091828993}
   bloodPrefab: {fileID: 5657405298962681285, guid: 30b333e90d08a9f4cb7e33226abc0893, type: 3}
+  ammoDrop: {fileID: 215892072165122468, guid: 69b438d41a8e6924fb567e5a12b68616, type: 3}
+  woodDrop: {fileID: 6135680605244570552, guid: 866da4c8ad6717e4189f630cff4b3ebe, type: 3}
+  dropChance: 0.1
 --- !u!1 &6935098810814621302
 GameObject:
   m_ObjectHideFlags: 0

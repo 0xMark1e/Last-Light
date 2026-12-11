@@ -3,7 +3,8 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 
 // B turns build mode on and off. While it is on, the gun holds fire and the chosen piece shows on the grid cell under
-// the mouse: green if it is within reach, empty, and you have the wood, red if not. A click builds it there.
+// the mouse: green if it is within reach, empty, and you have the wood, red if not. A click builds it there,
+// turned so its front (the bottom of its sprite) faces the side the player builds it from.
 // Mouse wheel (or Q / E) chooses the piece while building: wall, stairs, gate, spikes, fire barrel.
 // Also keeps track of what is built where, so the player can tell when they stand on a wall or stairs.
 public class Builder : MonoBehaviour
@@ -34,6 +35,20 @@ public class Builder : MonoBehaviour
     public static Vector2Int Cell(Vector2 position) => new(Mathf.RoundToInt(position.x), Mathf.RoundToInt(position.y));
     public Buildable PieceAt(Vector2 position) => built.TryGetValue(Cell(position), out var piece) ? piece : null;
     public void Add(Buildable piece) => built[Cell(piece.transform.position)] = piece;
+
+    // The nearest wall, stairs or gate: what runners go for
+    public bool NearestBarricade(Vector2 from, out Vector2 at)
+    {
+        at = default;
+        float best = float.MaxValue;
+        foreach (var (cell, piece) in built)
+            if (piece.kind is Buildable.Kind.Wall or Buildable.Kind.Stairs or Buildable.Kind.Gate && (cell - from).sqrMagnitude < best)
+            {
+                best = (cell - from).sqrMagnitude;
+                at = cell;
+            }
+        return best < float.MaxValue;
+    }
 
     public void Remove(Buildable piece)
     {
@@ -74,16 +89,25 @@ public class Builder : MonoBehaviour
         bool ok = enoughWood && Vector2.Distance(cell, transform.position) <= reach && !Physics2D.OverlapBox(cell, Vector2.one * 0.9f, 0);
         ghost.enabled = true;
         ghost.sprite = Current.prefab.GetComponent<SpriteRenderer>().sprite;
-        ghost.transform.position = cell;
+        ghost.transform.SetPositionAndRotation(cell, Facing(cell));
         ghost.color = ok ? canBuild : blocked;
         if (!Mouse.current.leftButton.wasPressedThisFrame && !Mouse.current.rightButton.wasPressedThisFrame) return;
         if (!enoughWood) hud.Toast("NOT ENOUGH WOOD");
         if (ok)
         {
             player.wood -= Current.cost;
-            Instantiate(Current.prefab, cell, Quaternion.identity);
+            Instantiate(Current.prefab, cell, Facing(cell));
             sound.Play(sound.build);
         }
+    }
+
+    // Quarter turns so the bottom of the sprite points at the player. A barrel looks the same from every side.
+    Quaternion Facing(Vector2 cell)
+    {
+        if (Current.prefab.kind == Buildable.Kind.Fire) return Quaternion.identity;
+        Vector2 toPlayer = (Vector2)transform.position - cell;
+        float angle = Mathf.Abs(toPlayer.x) > Mathf.Abs(toPlayer.y) ? Mathf.Sign(toPlayer.x) * 90 : toPlayer.y > 0 ? 180 : 0;
+        return Quaternion.Euler(0, 0, angle);
     }
 
     void OnDisable()

@@ -2,6 +2,7 @@ using UnityEngine;
 
 // Something to scavenge: walk over it to take it. Anything above the carry limit is lost.
 // The town generator gives each piece an id, so loot taken today stays gone until the next morning.
+// Loot a zombie drops has no id and is gone for good once taken.
 public class Pickup : MonoBehaviour
 {
     public enum Kind { Ammo, Wood, Gun }
@@ -32,6 +33,7 @@ public class Pickup : MonoBehaviour
         sound.Play(kind == Kind.Wood ? sound.pickupWood : sound.pickupAmmo);
         hud.Toast(kind == Kind.Wood ? $"+{amount} WOOD" : kind == Kind.Ammo ? $"+{amount} AMMO" : $"{gun.weapons[gunSlot].name.ToUpper()}  +{amount} AMMO");
         if (world) world.Take(id);
-        gameObject.SetActive(false); // back next morning
+        else Destroy(gameObject);
+        gameObject.SetActive(false); // town loot is back next morning
     }
 }

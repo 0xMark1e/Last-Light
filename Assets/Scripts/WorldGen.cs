@@ -161,10 +161,17 @@ public class WorldGen : MonoBehaviour
             return false;
         }
 
+        // Wood is scarce: half the wood rolled never shows up. Ammo turns up half as often again, somewhere else in the lot.
         public void AddLoot(Vector2Int cell, char kind)
         {
+            if (kind == 'w' && Chance(0.5)) return;
             loot.Add((cell, kind));
             used[cell.x + cell.y * Size] = true;
+            if (kind == 'a' && Chance(0.5) && RandomOpenCell(out var extra))
+            {
+                loot.Add((extra, 'a'));
+                used[extra.x + extra.y * Size] = true;
+            }
         }
     }
 

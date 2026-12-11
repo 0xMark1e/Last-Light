@@ -1,7 +1,8 @@
 using UnityEngine;
 
 // Stands still and harmless by day. At night walks straight at the player, groans, and bites the player
-// or anything the player built that it touches. Zombies left far behind are removed.
+// or anything the player built that it touches. Runners go for the nearest wall, stairs or gate instead, if there is one.
+// Sometimes drops ammo or wood when it dies. Zombies left far behind are removed.
 // ponytail: no pathfinding, zombies slide along whatever is in the way; add it if they get stuck behind buildings.
 public class Zombie : MonoBehaviour
 {
@@ -14,10 +15,14 @@ public class Zombie : MonoBehaviour
     public SpriteRenderer sprite;       // the zombie seen from above, turned to face where it walks
     public float sway = 10f;            // degrees it rocks from side to side as it shambles
     public Decal bloodPrefab;
+    public bool goesForBuildings;       // runners: the nearest wall, stairs or gate first, the player only when there are none
+    public Pickup ammoDrop, woodDrop;
+    public float dropChance = 0.1f;     // for each, so now and then a zombie drops both
 
     Rigidbody2D body;
     Transform player;
     GameClock clock;
+    Builder builder;
     Sound sound;
     float nextBite, walkTime;
 
@@ -26,6 +31,7 @@ public class Zombie : MonoBehaviour
         body = GetComponent<Rigidbody2D>();
         player = GameObject.FindWithTag("Player").transform;
         clock = FindAnyObjectByType<GameClock>();
+        builder = FindAnyObjectByType<Builder>();
         sound = FindAnyObjectByType<Sound>();
         var hud = FindAnyObjectByType<Hud>();
         var health = GetComponent<Health>();
@@ -35,6 +41,8 @@ public class Zombie : MonoBehaviour
             sound.Play(sound.zombieDies);
             hud.Kills++;
             Instantiate(bloodPrefab, transform.position, Quaternion.Euler(0, 0, Random.Range(0, 4) * 90));
+            if (Random.value < dropChance) Instantiate(ammoDrop, transform.position + new Vector3(-0.2f, 0), Quaternion.identity);
+            if (Random.value < dropChance) Instantiate(woodDrop, transform.position + new Vector3(0.2f, 0), Quaternion.identity);
             Destroy(gameObject);
         };
         walkTime = Random.value * 10; // so a crowd doesn't bob in step
@@ -56,7 +64,9 @@ public class Zombie : MonoBehaviour
         }
         if (transform.parent) transform.SetParent(null); // awake now: no longer belongs to the block it slept in
 
-        Vector2 dir = toPlayer.normalized;
+        Vector2 dir = goesForBuildings && builder.NearestBarricade(body.position, out var barricade)
+            ? (barricade - body.position).normalized
+            : toPlayer.normalized;
         body.linearVelocity = dir * speed;
         walkTime += Time.fixedDeltaTime;
         float facing = Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg + Mathf.Sin(walkTime * 4.5f) * sway;

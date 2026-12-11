@@ -9,6 +9,7 @@ public class Sound : MonoBehaviour
     public AudioClip[] pickupAmmo, pickupWood, build, barricadeHit, barricadeBreaks;
     public AudioClip[] nightFalls, dayBreaks, win, lose;
     public AudioClip[] footsteps, woodSteps;
+    public AudioClip[] explosion;
 
     AudioSource source;
 

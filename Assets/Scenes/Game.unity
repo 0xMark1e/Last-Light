@@ -2167,6 +2167,8 @@ MonoBehaviour:
   - {fileID: 8300000, guid: 6b6fe8ae5a8c12e4ba3c2cdb5d82f19d, type: 3}
   - {fileID: 8300000, guid: dad6e9797df34624db57e5af18c6dfff, type: 3}
   - {fileID: 8300000, guid: d52db99284401184d8e1918e2b003ad9, type: 3}
+  explosion:
+  - {fileID: 8300000, guid: 4ffcb6ae450149609825d45d30478693, type: 3}
 --- !u!82 &881294325
 AudioSource:
   m_ObjectHideFlags: 0
@@ -4398,6 +4400,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Spawner
   zombiePrefab: {fileID: 1070713154579785515, guid: 8a7fcab5a19aaa84f8378461946c8eb9, type: 3}
+  runnerPrefab: {fileID: 1070713154579785515, guid: 22594406d0c24ff3b9bad5a6522aeac5, type: 3}
+  runnerChance: 0.2
   firstNightCount: 8
   extraPerNight: 4
   extraSpeedPerNight: 0.3
