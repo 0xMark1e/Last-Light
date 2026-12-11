@@ -1,0 +1,20 @@
+# Unity regenerates all of these; never commit them
+[Ll]ibrary/
+[Tt]emp/
+[Oo]bj/
+[Bb]uild/
+[Bb]uilds/
+[Ll]ogs/
+[Uu]ser[Ss]ettings/
+
+# IDE files Unity regenerates
+.vs/
+.idea/
+*.csproj
+*.sln
+*.slnx
+*.user
+
+# OS clutter
+Thumbs.db
+.DS_Store
