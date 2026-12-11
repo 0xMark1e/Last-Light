@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// Something to scavenge: walk over it to take it. Anything above the carry limit is lost.
+// Something to scavenge: walk over it to take it. Anything above the carry limit is lost. It comes back each morning.
 public class Pickup : MonoBehaviour
 {
     public enum Kind { Ammo, Wood, Gun }
@@ -17,6 +17,6 @@ public class Pickup : MonoBehaviour
         if (kind == Kind.Wood) player.wood = Mathf.Min(player.wood + amount, player.maxWood);
         else gun.ammo = Mathf.Min(gun.ammo + amount, gun.maxAmmo);
         if (kind == Kind.Gun) gun.Give(gunSlot);
-        Destroy(gameObject);
+        gameObject.SetActive(false); // the clock brings it back next morning
     }
 }

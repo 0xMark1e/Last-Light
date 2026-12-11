@@ -1,12 +1,10 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
-using UnityEngine.SceneManagement;
 
 public class Player : MonoBehaviour
 {
     public float speed = 5f;
     public Transform aim; // turns toward the mouse; holds the body sprite and the gun
-    public float secondsBeforeRestart = 2f;
     public int wood;
     public int maxWood = 20;
 
@@ -26,10 +24,7 @@ public class Player : MonoBehaviour
         GetComponentInChildren<Gun>().enabled = false;
         GetComponent<BarricadeBuilder>().enabled = false;
         body.linearVelocity = Vector2.zero;
-        Invoke(nameof(Restart), secondsBeforeRestart);
     }
-
-    void Restart() => SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
 
     void Update()
     {

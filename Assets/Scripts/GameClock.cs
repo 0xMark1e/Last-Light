@@ -1,15 +1,14 @@
 using UnityEngine;
 using UnityEngine.Rendering.Universal;
-using UnityEngine.SceneManagement;
 
 // Runs day 1, night 1, day 2, ... night 5. Seeing the sunrise after the last night wins.
+// Every new morning, all the loot that was picked up is back in its place.
 public class GameClock : MonoBehaviour
 {
     public float dayLength = 120f;
     public float nightLength = 120f;
     public float fadeLength = 10f; // how long dusk and dawn take, at the end of each day and night
     public int nights = 5;
-    public float secondsBeforeRestartAfterWin = 5f;
 
     public Light2D sun;
     public float dayBrightness = 1f;
@@ -57,15 +56,14 @@ public class GameClock : MonoBehaviour
         {
             IsNight = false;
             Won = true;
-            Invoke(nameof(Restart), secondsBeforeRestartAfterWin);
         }
         else
         {
             IsNight = false;
             Night++;
             timeLeft = dayLength;
+            foreach (var pickup in FindObjectsByType<Pickup>(FindObjectsInactive.Include))
+                pickup.gameObject.SetActive(true);
         }
     }
-
-    void Restart() => SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
 }
