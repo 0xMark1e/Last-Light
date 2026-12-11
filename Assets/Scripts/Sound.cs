@@ -8,6 +8,7 @@ public class Sound : MonoBehaviour
     public AudioClip[] zombieHit, zombieDies, zombieGroan, playerHurt;
     public AudioClip[] pickupAmmo, pickupWood, build, barricadeHit, barricadeBreaks;
     public AudioClip[] nightFalls, dayBreaks, win, lose;
+    public AudioClip[] footsteps, woodSteps;
 
     AudioSource source;
 

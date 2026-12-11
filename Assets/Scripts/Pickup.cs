@@ -1,6 +1,7 @@
 using UnityEngine;
 
-// Something to scavenge: walk over it to take it. Anything above the carry limit is lost. It comes back each morning.
+// Something to scavenge: walk over it to take it. Anything above the carry limit is lost.
+// The town generator gives each piece an id, so loot taken today stays gone until the next morning.
 public class Pickup : MonoBehaviour
 {
     public enum Kind { Ammo, Wood, Gun }
@@ -8,10 +9,17 @@ public class Pickup : MonoBehaviour
     public Kind kind;
     public int amount = 10; // ammo or wood; a gun comes with this much ammo
     public int gunSlot;     // Gun only: 1 = shotgun, 2 = rifle (0 is the pistol you start with)
+    [HideInInspector] public string id;
+    [HideInInspector] public WorldGen world;
 
     Sound sound;
+    Hud hud;
 
-    void Awake() => sound = FindAnyObjectByType<Sound>();
+    void Awake()
+    {
+        sound = FindAnyObjectByType<Sound>();
+        hud = FindAnyObjectByType<Hud>();
+    }
 
     void OnTriggerEnter2D(Collider2D other)
     {
@@ -22,6 +30,8 @@ public class Pickup : MonoBehaviour
         else gun.ammo = Mathf.Min(gun.ammo + amount, gun.maxAmmo);
         if (kind == Kind.Gun) gun.Give(gunSlot);
         sound.Play(kind == Kind.Wood ? sound.pickupWood : sound.pickupAmmo);
-        gameObject.SetActive(false); // the clock brings it back next morning
+        hud.Toast(kind == Kind.Wood ? $"+{amount} WOOD" : kind == Kind.Ammo ? $"+{amount} AMMO" : $"{gun.weapons[gunSlot].name.ToUpper()}  +{amount} AMMO");
+        if (world) world.Take(id);
+        gameObject.SetActive(false); // back next morning
     }
 }

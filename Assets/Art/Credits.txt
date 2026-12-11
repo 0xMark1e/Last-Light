@@ -3,3 +3,5 @@ Art credits (both CC0, free for any use, credit appreciated but not required):
 City/        tiles from "Roguelike Modern City" by Kenney, www.kenney.nl
 Characters/  built from "Roguelike Characters" by Kenney, www.kenney.nl
              player.png = survivor; zombie.png = green body + trousers + ragged shirt
+
+Sprites/     stairs, spikes, guns and blood drawn for Last Light in the Kenney city palette

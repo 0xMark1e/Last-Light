@@ -1,0 +1,337 @@
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.Tilemaps;
+
+// Builds an endless town around the player out of 24x24-tile city blocks, generated from the run's seed.
+// Every block has a road along its bottom and left edge, so the roads form a grid, then sidewalks and a lot:
+// houses, a park, a parking lot, a patch of forest or a plaza, with loot and sleeping zombies.
+// Blocks far from the player are removed, and built again the same way if the player comes back.
+public class WorldGen : MonoBehaviour
+{
+    public const int Size = 24;
+    public GameObject chunkPrefab;  // a Grid with Ground, Solid (with collider) and Details tilemaps
+    public TileBase[] tiles;        // city tiles, each named tile_0000 after its place in the Kenney sheet
+    public Zombie zombiePrefab;
+    public Pickup ammoPrefab, woodPrefab, shotgunPrefab, riflePrefab;
+    public int seed;                // 0 = a new town every run
+    public int loadRadius = 1;      // blocks kept around the player's block in each direction
+    public float gunChance = 0.05f; // chance that a piece of loot is a gun
+
+    const int Grass = 888, Sidewalk = 741, Road = 750, RoadH = 716, RoadV = 753, Dirt = 892, Asphalt = 750, None = -1;
+    readonly int[] trees = { 512, 513, 515, 516 };
+    readonly int[] props = { 605, 606, 530, 531, 496, 497, 533, 680 };
+    readonly int[] roofs = { 0, 8, 16, 24 };
+    readonly int[] walls = { 185, 189, 193 };
+    readonly int[] doors = { 982, 985, 988 };
+    readonly int[] carsSideways = { 623, 771, 919 }; // top-left tile of a 3x2 car
+    readonly int[] carsUpright = { 697, 845, 993 };  // top-left tile of a 2x2 car
+
+    readonly Dictionary<int, TileBase> byId = new();
+    readonly Dictionary<Vector2Int, GameObject> chunks = new();
+    readonly HashSet<string> taken = new(); // loot picked up today
+    readonly List<Vector2Int> far = new();
+    Transform player;
+
+    void Awake()
+    {
+        if (seed == 0) seed = Random.Range(1, int.MaxValue);
+        foreach (var tile in tiles) byId[int.Parse(tile.name.Substring(5))] = tile;
+        player = GameObject.FindWithTag("Player").transform;
+    }
+
+    void Update()
+    {
+        var here = new Vector2Int(Mathf.FloorToInt(player.position.x / Size), Mathf.FloorToInt(player.position.y / Size));
+        for (int dx = -loadRadius; dx <= loadRadius; dx++)
+            for (int dy = -loadRadius; dy <= loadRadius; dy++)
+            {
+                var block = here + new Vector2Int(dx, dy);
+                if (!chunks.ContainsKey(block)) chunks[block] = Build(block);
+            }
+        far.Clear();
+        foreach (var block in chunks.Keys)
+            if (Mathf.Abs(block.x - here.x) > loadRadius + 1 || Mathf.Abs(block.y - here.y) > loadRadius + 1) far.Add(block);
+        foreach (var block in far)
+        {
+            Destroy(chunks[block]);
+            chunks.Remove(block);
+        }
+    }
+
+    public void Take(string lootId) => taken.Add(lootId);
+
+    // A new morning: every piece of loot is back
+    public void NewDay()
+    {
+        taken.Clear();
+        foreach (var chunk in chunks.Values)
+            foreach (var pickup in chunk.GetComponentsInChildren<Pickup>(true))
+                pickup.gameObject.SetActive(true);
+    }
+
+    // Everything one block needs, worked out before any tile or object is made
+    class Plan
+    {
+        public readonly int[] ground = new int[Size * Size], solid = new int[Size * Size], detail = new int[Size * Size];
+        public readonly bool[] used = new bool[Size * Size]; // cells already holding loot or a zombie
+        public readonly List<(Vector2Int cell, char kind)> loot = new();
+        public readonly List<Vector2Int> zombies = new();
+        public readonly System.Random rnd;
+        public readonly Vector2Int block;
+
+        public Plan(int seed, Vector2Int block)
+        {
+            this.block = block;
+            rnd = new System.Random(seed);
+            System.Array.Fill(ground, None);
+            System.Array.Fill(solid, None);
+            System.Array.Fill(detail, None);
+        }
+
+        public int Range(int min, int max) => rnd.Next(min, max + 1);
+        public int Pick(int[] options) => options[rnd.Next(options.Length)];
+        public bool Chance(double p) => rnd.NextDouble() < p;
+        public bool Open(int x, int y) => x >= 0 && y >= 0 && x < Size && y < Size && solid[x + y * Size] == None && !used[x + y * Size];
+        public void Set(int[] layer, int x, int y, int id) => layer[x + y * Size] = id;
+        public Vector2Int World(int x, int y) => new(block.x * Size + x, block.y * Size + y);
+        public bool NearStart(int x, int y) => World(x, y).sqrMagnitude < 8 * 8;
+
+        public bool AreaOpen(int x0, int y0, int w, int h)
+        {
+            for (int x = x0; x < x0 + w; x++)
+                for (int y = y0; y < y0 + h; y++)
+                    if (!Open(x, y) || NearStart(x, y)) return false;
+            return true;
+        }
+
+        public bool RandomOpenCell(out Vector2Int cell)
+        {
+            for (int tries = 0; tries < 40; tries++)
+            {
+                int x = Range(4, 22), y = Range(4, 22);
+                if (Open(x, y)) { cell = new Vector2Int(x, y); return true; }
+            }
+            cell = default;
+            return false;
+        }
+
+        public void AddLoot(Vector2Int cell, char kind)
+        {
+            loot.Add((cell, kind));
+            used[cell.x + cell.y * Size] = true;
+        }
+    }
+
+    GameObject Build(Vector2Int block)
+    {
+        int hash;
+        unchecked { hash = (seed * 73856093) ^ (block.x * 19349663) ^ (block.y * 83492791); }
+        var p = new Plan(hash, block);
+
+        // Roads on the bottom three rows and left three columns, sidewalks around the lot
+        for (int x = 0; x < Size; x++)
+            for (int y = 0; y < Size; y++)
+            {
+                bool roadX = x < 3, roadY = y < 3;
+                int id = roadX && roadY ? Road
+                    : roadY ? (y == 1 ? RoadH : Road)
+                    : roadX ? (x == 1 ? RoadV : Road)
+                    : x == 3 || y == 3 || x == Size - 1 || y == Size - 1 ? Sidewalk
+                    : Grass;
+                p.Set(p.ground, x, y, id);
+            }
+
+        double kind = p.rnd.NextDouble();
+        if (kind < 0.45) Houses(p);
+        else if (kind < 0.6) Park(p);
+        else if (kind < 0.72) Parking(p);
+        else if (kind < 0.88) Forest(p);
+        else Plaza(p);
+        RoadClutter(p);
+
+        int distance = Mathf.Max(Mathf.Abs(block.x), Mathf.Abs(block.y));
+        int sleepers = p.Range(0, 2) + (distance > 2 ? 1 : 0);
+        for (int i = 0; i < sleepers; i++)
+            if (p.RandomOpenCell(out var cell) && !p.NearStart(cell.x, cell.y))
+            {
+                p.zombies.Add(cell);
+                p.used[cell.x + cell.y * Size] = true;
+            }
+
+        var chunk = Instantiate(chunkPrefab, new Vector3(block.x * Size - 0.5f, block.y * Size - 0.5f, 0), Quaternion.identity, transform);
+        chunk.name = $"Block {block.x},{block.y}";
+        Fill(chunk.transform.Find("Ground"), p.ground);
+        Fill(chunk.transform.Find("Solid"), p.solid);
+        Fill(chunk.transform.Find("Details"), p.detail);
+
+        for (int i = 0; i < p.loot.Count; i++)
+        {
+            var (cell, lootKind) = p.loot[i];
+            Vector2 at = p.World(cell.x, cell.y);
+            if (Physics2D.OverlapCircle(at, 0.3f)) continue; // something the player built is standing here
+            var prefab = lootKind == 'a' ? ammoPrefab : lootKind == 'w' ? woodPrefab : lootKind == 's' ? shotgunPrefab : riflePrefab;
+            var pickup = Instantiate(prefab, at, Quaternion.identity, chunk.transform);
+            pickup.id = $"{block.x},{block.y},{i}";
+            pickup.world = this;
+            if (taken.Contains(pickup.id)) pickup.gameObject.SetActive(false);
+        }
+        foreach (var cell in p.zombies)
+        {
+            Vector2 at = p.World(cell.x, cell.y);
+            if (!Physics2D.OverlapCircle(at, 0.4f)) Instantiate(zombiePrefab, at, Quaternion.identity, chunk.transform);
+        }
+        return chunk;
+    }
+
+    void Fill(Transform layer, int[] ids)
+    {
+        var block = new TileBase[ids.Length];
+        for (int i = 0; i < ids.Length; i++)
+            if (ids[i] != None) block[i] = byId[ids[i]];
+        layer.GetComponent<Tilemap>().SetTilesBlock(new BoundsInt(0, 0, 0, Size, Size, 1), block);
+    }
+
+    // Loot rolls: mostly the usual kind for the place, sometimes a gun
+    char Roll(Plan p, char usual, char other, double usualChance) =>
+        p.Chance(gunChance) ? (p.Chance(0.5) ? 's' : 'r') : p.Chance(usualChance) ? usual : other;
+
+    void Houses(Plan p)
+    {
+        int wanted = p.Range(1, 3);
+        for (int built = 0, tries = 0; built < wanted && tries < 30; tries++)
+        {
+            int w = p.Range(6, 10), h = p.Range(5, 8);
+            int x0 = p.Range(4, 23 - w), y0 = p.Range(5, 23 - h); // keeps a row in front of the door
+            if (!p.AreaOpen(x0 - 1, y0 - 1, w + 2, h + 2)) continue;
+            Building(p, x0, y0, w, h);
+            built++;
+            if (p.Chance(0.7)) p.AddLoot(new Vector2Int(x0 + w / 2, y0 - 1), Roll(p, 'a', 'w', 0.55));
+        }
+        Scatter(p, trees, p.Range(1, 4));
+        Scatter(p, props, p.Range(1, 3));
+        for (int i = p.Range(0, 2); i > 0; i--)
+            if (p.RandomOpenCell(out var cell)) p.AddLoot(cell, Roll(p, 'a', 'w', 0.5));
+    }
+
+    void Building(Plan p, int x0, int y0, int w, int h)
+    {
+        int roof = p.Pick(roofs), wall = p.Pick(walls), door = p.Pick(doors);
+        int window = wall == 189 ? 728 : 617;
+        for (int x = x0; x < x0 + w; x++)
+            for (int y = y0; y < y0 + h; y++)
+            {
+                bool left = x == x0, right = x == x0 + w - 1;
+                int column = left ? 1 : right ? 3 : 2;
+                if (y == y0)
+                {
+                    p.Set(p.solid, x, y, wall + 111 + column);
+                    if (x == x0 + w / 2) p.Set(p.detail, x, y, door);
+                    else if (x == x0 + 1 || x == x0 + w - 2) p.Set(p.detail, x, y, window);
+                }
+                else if (y == y0 + 1)
+                {
+                    p.Set(p.solid, x, y, wall + 148 + column);
+                    if (!left && !right && (x - x0) % 2 == 1) p.Set(p.detail, x, y, window);
+                }
+                else
+                {
+                    bool top = y == y0 + h - 1, bottom = y == y0 + 2;
+                    int part = top ? (left ? 0 : right ? 1 : 2)
+                        : bottom ? (left ? 37 : right ? 38 : 39)
+                        : left ? 3 : right ? 40 : p.Chance(0.08) ? 43 : 6;
+                    p.Set(p.solid, x, y, roof + part);
+                }
+            }
+    }
+
+    void Park(Plan p)
+    {
+        for (int i = 4; i <= 22; i++)
+        {
+            p.Set(p.ground, 13, i, Dirt);
+            p.Set(p.ground, i, 13, Dirt);
+        }
+        for (int n = p.Range(10, 16), tries = 0; n > 0 && tries < 60; tries++)
+            if (p.RandomOpenCell(out var cell) && cell.x != 13 && cell.y != 13)
+            {
+                p.Set(p.solid, cell.x, cell.y, p.Pick(trees));
+                n--;
+            }
+        for (int i = p.Range(1, 2); i > 0; i--)
+            if (p.RandomOpenCell(out var cell)) p.AddLoot(cell, Roll(p, 'w', 'a', 0.7));
+    }
+
+    void Parking(Plan p)
+    {
+        for (int x = 4; x <= 22; x++)
+            for (int y = 4; y <= 22; y++)
+                p.Set(p.ground, x, y, Asphalt);
+        for (int y = 6; y <= 18; y += 4)
+            for (int x = 5; x <= 17; x += 4)
+                if (p.Chance(0.5) && p.AreaOpen(x, y, 3, 2)) Car(p, x, y, true);
+        for (int i = p.Range(1, 3); i > 0; i--)
+            if (p.RandomOpenCell(out var cell)) p.AddLoot(cell, Roll(p, 'a', 'w', 0.7));
+    }
+
+    void Forest(Plan p)
+    {
+        for (int x = 4; x <= 22; x++)
+            for (int y = 4; y <= 22; y++)
+                if (Mathf.Abs(x - 13) + Mathf.Abs(y - 13) > 3 && p.Chance(0.4)) p.Set(p.solid, x, y, p.Pick(trees));
+        for (int i = 0; i < 2; i++)
+            if (p.RandomOpenCell(out var cell)) p.AddLoot(cell, Roll(p, 'w', 'a', 0.75));
+    }
+
+    void Plaza(Plan p)
+    {
+        for (int x = 4; x <= 22; x++)
+            for (int y = 4; y <= 22; y++)
+            {
+                p.Set(p.ground, x, y, Sidewalk);
+                if (x % 4 == 2 && y % 4 == 2 && (x != 14 || y != 14)) p.Set(p.solid, x, y, p.Pick(trees));
+            }
+        Scatter(p, props, p.Range(2, 4));
+        for (int i = p.Range(1, 2); i > 0; i--)
+            if (p.RandomOpenCell(out var cell)) p.AddLoot(cell, Roll(p, 'a', 'w', 0.7));
+    }
+
+    // Abandoned cars and the odd barrier on this block's roads, never right next to the start
+    void RoadClutter(Plan p)
+    {
+        for (int x = 4; x <= 19; x++)
+            if (p.Chance(0.06) && p.AreaOpen(x, 0, 3, 2))
+            {
+                Car(p, x, 0, true);
+                x += 4;
+            }
+        for (int y = 4; y <= 19; y++)
+            if (p.Chance(0.06))
+            {
+                int lane = p.Range(0, 1);
+                if (!p.AreaOpen(lane, y, 2, 2)) continue;
+                Car(p, lane, y, false);
+                y += 4;
+            }
+        if (p.Chance(0.3))
+        {
+            int x = p.Range(4, 20), y = p.Range(0, 2);
+            if (p.AreaOpen(x, y, 1, 1)) p.Set(p.solid, x, y, 209);
+        }
+    }
+
+    void Car(Plan p, int x, int y, bool sideways)
+    {
+        int top = p.Pick(sideways ? carsSideways : carsUpright), w = sideways ? 3 : 2;
+        for (int i = 0; i < w; i++)
+        {
+            p.Set(p.solid, x + i, y + 1, top + i);
+            p.Set(p.solid, x + i, y, top + 37 + i);
+        }
+    }
+
+    void Scatter(Plan p, int[] options, int count)
+    {
+        for (int i = 0; i < count; i++)
+            if (p.RandomOpenCell(out var cell)) p.Set(p.solid, cell.x, cell.y, p.Pick(options));
+    }
+}

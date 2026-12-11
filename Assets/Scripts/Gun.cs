@@ -17,6 +17,7 @@ public class Gun : MonoBehaviour
         public int damage = 1;
         public float shake = 0.08f;     // camera shake per shot
         public AudioClip[] sound;
+        public Sprite sprite;           // shown in the player's hand
     }
 
     public Weapon[] weapons =
@@ -31,6 +32,7 @@ public class Gun : MonoBehaviour
     public int ammo = 24;
     public int maxAmmo = 60;
     public GameObject flash; // muzzle flash sprite and light, shown for a moment per shot
+    public SpriteRenderer held; // the gun in the player's hand
     public float flashSeconds = 0.05f;
 
     public Weapon Current => weapons[current];
@@ -40,6 +42,8 @@ public class Gun : MonoBehaviour
     CameraShake shake;
     int current;
     float nextShot;
+
+    void Start() => held.sprite = Current.sprite;
 
     void Awake()
     {
@@ -52,6 +56,7 @@ public class Gun : MonoBehaviour
     {
         weapons[slot].owned = true;
         current = slot;
+        held.sprite = Current.sprite;
     }
 
     void Update()
@@ -61,6 +66,7 @@ public class Gun : MonoBehaviour
             if (weapons[i].owned && i != current && Keyboard.current[Key.Digit1 + i].wasPressedThisFrame)
             {
                 current = i;
+                held.sprite = Current.sprite;
                 sound.Play(sound.switchGun);
             }
 

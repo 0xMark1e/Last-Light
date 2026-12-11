@@ -1,24 +1,47 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 
+// Moves with WASD, aims with the mouse.
+// Stairs lead up onto walls. On top of a wall zombies can't reach you, walls stop blocking you, and you can only walk
+// along walls and stairs. Walk back down the stairs to leave. If the wall under you breaks, you fall and get hurt.
 public class Player : MonoBehaviour
 {
     public float speed = 5f;
-    public Transform aim; // turns toward the mouse; holds the gun
-    public SpriteRenderer sprite; // faces the camera, flips to look left or right
+    public Transform aim;             // turns toward the mouse; holds the gun
+    public SpriteRenderer sprite;     // faces the camera, flips to look left or right
+    public SpriteRenderer gunSprite;
     public int wood;
     public int maxWood = 20;
+    public float climbHeight = 0.4f;  // how far up you are drawn when standing on a wall
+    public float secondsPerStep = 0.3f;
+
+    public bool Elevated { get; private set; } // standing on a wall
+    public bool OnStairs { get; private set; }
 
     Rigidbody2D body;
     InputAction move;
+    Health health;
+    Builder builder;
+    Sound sound;
+    CameraShake shake;
+    Vector3 aimRest;
+    int playerLayer, buildLayer, zombieLayer;
+    float walkTime, nextStep;
 
     void Awake()
     {
         body = GetComponent<Rigidbody2D>();
         move = InputSystem.actions.FindAction("Move");
-        var sound = FindAnyObjectByType<Sound>();
-        var shake = Camera.main.GetComponent<CameraShake>();
-        var health = GetComponent<Health>();
+        health = GetComponent<Health>();
+        builder = GetComponent<Builder>();
+        sound = FindAnyObjectByType<Sound>();
+        shake = Camera.main.GetComponent<CameraShake>();
+        aimRest = aim.localPosition;
+        playerLayer = gameObject.layer;
+        buildLayer = LayerMask.NameToLayer("Build");
+        zombieLayer = LayerMask.NameToLayer("Zombie");
+        Physics2D.IgnoreLayerCollision(playerLayer, LayerMask.NameToLayer("Passable"), true); // stairs and gates
+        SetLevel(false, false);
         health.Hurt += () =>
         {
             sound.Play(sound.playerHurt);
@@ -31,7 +54,7 @@ public class Player : MonoBehaviour
     {
         enabled = false;
         GetComponentInChildren<Gun>().enabled = false;
-        GetComponent<BarricadeBuilder>().enabled = false;
+        builder.enabled = false;
         body.linearVelocity = Vector2.zero;
     }
 
@@ -41,7 +64,63 @@ public class Player : MonoBehaviour
         Vector2 dir = mouse - (Vector2)aim.position;
         aim.rotation = Quaternion.Euler(0, 0, Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg);
         sprite.flipX = dir.x < 0;
+        gunSprite.flipY = dir.x < 0;
+
+        float height = Elevated ? climbHeight : OnStairs ? climbHeight / 2 : 0;
+        float bob = walkTime > 0 ? Mathf.Abs(Mathf.Sin(walkTime * 14f)) * 0.06f : 0;
+        sprite.transform.localPosition = new Vector3(0, height + bob, 0);
+        aim.localPosition = aimRest + new Vector3(0, height, 0);
     }
 
-    void FixedUpdate() => body.linearVelocity = move.ReadValue<Vector2>() * speed;
+    void FixedUpdate()
+    {
+        var piece = builder.PieceAt(body.position);
+        bool onWall = piece && piece.kind == Buildable.Kind.Wall;
+        bool onStairs = piece && piece.kind == Buildable.Kind.Stairs;
+        if (Elevated && !onWall && !onStairs)
+        {
+            health.Damage(1); // the wall under you broke
+            if (!enabled) return;
+        }
+        if (onWall != Elevated || onStairs != OnStairs) SetLevel(onWall, onStairs);
+
+        Vector2 velocity = move.ReadValue<Vector2>() * speed;
+        if (Elevated)
+        {
+            // Up on the walls you can only step onto more wall or stairs
+            const float edge = 0.3f;
+            Vector2 at = body.position;
+            float dt = Time.fixedDeltaTime;
+            if (velocity.x != 0 && !CanStand(at + new Vector2(velocity.x * dt + Mathf.Sign(velocity.x) * edge, 0))) velocity.x = 0;
+            if (velocity.y != 0 && !CanStand(at + new Vector2(0, velocity.y * dt + Mathf.Sign(velocity.y) * edge))) velocity.y = 0;
+        }
+        body.linearVelocity = velocity;
+
+        if (velocity.sqrMagnitude > 0.01f)
+        {
+            walkTime += Time.fixedDeltaTime;
+            if (Time.time >= nextStep)
+            {
+                nextStep = Time.time + secondsPerStep;
+                sound.Play(Elevated || OnStairs ? sound.woodSteps : sound.footsteps, 0.2f);
+            }
+        }
+        else walkTime = 0;
+    }
+
+    bool CanStand(Vector2 position)
+    {
+        var piece = builder.PieceAt(position);
+        return piece && (piece.kind == Buildable.Kind.Wall || piece.kind == Buildable.Kind.Stairs);
+    }
+
+    void SetLevel(bool elevated, bool stairs)
+    {
+        Elevated = elevated;
+        OnStairs = stairs;
+        Physics2D.IgnoreLayerCollision(playerLayer, buildLayer, elevated || stairs); // climb onto and walk along walls
+        Physics2D.IgnoreLayerCollision(playerLayer, zombieLayer, elevated);         // up there zombies can't touch you
+        sprite.sortingOrder = elevated ? 7 : 2;
+        gunSprite.sortingOrder = sprite.sortingOrder + 1;
+    }
 }

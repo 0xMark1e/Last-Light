@@ -130,6 +130,7 @@ GameObject:
   - component: {fileID: 350445328}
   - component: {fileID: 350445330}
   - component: {fileID: 350445329}
+  - component: {fileID: 350445331}
   m_Layer: 0
   m_Name: Start
   m_TagString: Untagged
@@ -199,6 +200,21 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 350445327}
   m_CullTransparentMesh: 1
+--- !u!114 &350445331
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 350445327}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cfabb0440166ab443bba8876756fdfa9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Shadow
+  m_EffectColor: {r: 0, g: 0, b: 0, a: 0.5}
+  m_EffectDistance: {x: 1, y: -1}
+  m_UseGraphicAlpha: 1
 --- !u!1 &398374535
 GameObject:
   m_ObjectHideFlags: 0
@@ -316,6 +332,7 @@ GameObject:
   - component: {fileID: 886607163}
   - component: {fileID: 886607165}
   - component: {fileID: 886607164}
+  - component: {fileID: 886607166}
   m_Layer: 0
   m_Name: Keys 2
   m_TagString: Untagged
@@ -368,7 +385,7 @@ MonoBehaviour:
     m_FontSize: 8
     m_FontStyle: 0
     m_BestFit: 0
-    m_MinSize: 10
+    m_MinSize: 8
     m_MaxSize: 40
     m_Alignment: 4
     m_AlignByGeometry: 0
@@ -376,7 +393,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 1
     m_VerticalOverflow: 1
     m_LineSpacing: 1
-  m_Text: "RIGHT CLICK build a barricade (2 wood)  \xB7  ESC pause"
+  m_Text: "RIGHT CLICK build  \xB7  SCROLL or Q / E choose: wall, stairs, gate, spikes, fire barrel"
 --- !u!222 &886607165
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -385,6 +402,21 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 886607162}
   m_CullTransparentMesh: 1
+--- !u!114 &886607166
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 886607162}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cfabb0440166ab443bba8876756fdfa9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Shadow
+  m_EffectColor: {r: 0, g: 0, b: 0, a: 0.5}
+  m_EffectDistance: {x: 1, y: -1}
+  m_UseGraphicAlpha: 1
 --- !u!1 &959022269
 GameObject:
   m_ObjectHideFlags: 0
@@ -396,6 +428,7 @@ GameObject:
   - component: {fileID: 959022270}
   - component: {fileID: 959022272}
   - component: {fileID: 959022271}
+  - component: {fileID: 959022273}
   m_Layer: 0
   m_Name: Tagline
   m_TagString: Untagged
@@ -465,6 +498,21 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 959022269}
   m_CullTransparentMesh: 1
+--- !u!114 &959022273
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 959022269}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cfabb0440166ab443bba8876756fdfa9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Shadow
+  m_EffectColor: {r: 0, g: 0, b: 0, a: 0.5}
+  m_EffectDistance: {x: 1, y: -1}
+  m_UseGraphicAlpha: 1
 --- !u!1 &1120636396
 GameObject:
   m_ObjectHideFlags: 0
@@ -559,6 +607,7 @@ GameObject:
   - component: {fileID: 1199392033}
   - component: {fileID: 1199392035}
   - component: {fileID: 1199392034}
+  - component: {fileID: 1199392036}
   m_Layer: 0
   m_Name: Night
   m_TagString: Untagged
@@ -611,7 +660,7 @@ MonoBehaviour:
     m_FontSize: 8
     m_FontStyle: 0
     m_BestFit: 0
-    m_MinSize: 10
+    m_MinSize: 8
     m_MaxSize: 40
     m_Alignment: 4
     m_AlignByGeometry: 0
@@ -619,7 +668,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 1
     m_VerticalOverflow: 1
     m_LineSpacing: 1
-  m_Text: 'BY NIGHT they hunt: build barricades and hold out until sunrise'
+  m_Text: 'BY NIGHT they hunt: build, climb your walls and hold out until sunrise'
 --- !u!222 &1199392035
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -628,6 +677,21 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1199392032}
   m_CullTransparentMesh: 1
+--- !u!114 &1199392036
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1199392032}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cfabb0440166ab443bba8876756fdfa9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Shadow
+  m_EffectColor: {r: 0, g: 0, b: 0, a: 0.5}
+  m_EffectDistance: {x: 1, y: -1}
+  m_UseGraphicAlpha: 1
 --- !u!1 &1239970279
 GameObject:
   m_ObjectHideFlags: 0
@@ -639,6 +703,7 @@ GameObject:
   - component: {fileID: 1239970280}
   - component: {fileID: 1239970282}
   - component: {fileID: 1239970281}
+  - component: {fileID: 1239970283}
   m_Layer: 0
   m_Name: Day
   m_TagString: Untagged
@@ -691,7 +756,7 @@ MonoBehaviour:
     m_FontSize: 8
     m_FontStyle: 0
     m_BestFit: 0
-    m_MinSize: 10
+    m_MinSize: 8
     m_MaxSize: 40
     m_Alignment: 4
     m_AlignByGeometry: 0
@@ -699,7 +764,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 1
     m_VerticalOverflow: 1
     m_LineSpacing: 1
-  m_Text: 'BY DAY the dead sleep: search the town for ammo, guns and wood'
+  m_Text: 'BY DAY the dead sleep: roam the endless town for ammo, guns and wood'
 --- !u!222 &1239970282
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -708,6 +773,21 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1239970279}
   m_CullTransparentMesh: 1
+--- !u!114 &1239970283
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1239970279}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cfabb0440166ab443bba8876756fdfa9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Shadow
+  m_EffectColor: {r: 0, g: 0, b: 0, a: 0.5}
+  m_EffectDistance: {x: 1, y: -1}
+  m_UseGraphicAlpha: 1
 --- !u!1 &1454383016
 GameObject:
   m_ObjectHideFlags: 0
@@ -719,6 +799,7 @@ GameObject:
   - component: {fileID: 1454383017}
   - component: {fileID: 1454383019}
   - component: {fileID: 1454383018}
+  - component: {fileID: 1454383020}
   m_Layer: 0
   m_Name: Keys 1
   m_TagString: Untagged
@@ -771,7 +852,7 @@ MonoBehaviour:
     m_FontSize: 8
     m_FontStyle: 0
     m_BestFit: 0
-    m_MinSize: 10
+    m_MinSize: 8
     m_MaxSize: 40
     m_Alignment: 4
     m_AlignByGeometry: 0
@@ -779,7 +860,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 1
     m_VerticalOverflow: 1
     m_LineSpacing: 1
-  m_Text: "WASD move  \xB7  MOUSE aim  \xB7  LEFT CLICK shoot  \xB7  1 2 3 switch guns"
+  m_Text: "WASD move  \xB7  MOUSE aim  \xB7  LEFT CLICK shoot  \xB7  1 2 3 switch guns  \xB7  ESC pause"
 --- !u!222 &1454383019
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -788,6 +869,21 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1454383016}
   m_CullTransparentMesh: 1
+--- !u!114 &1454383020
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1454383016}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cfabb0440166ab443bba8876756fdfa9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Shadow
+  m_EffectColor: {r: 0, g: 0, b: 0, a: 0.5}
+  m_EffectDistance: {x: 1, y: -1}
+  m_UseGraphicAlpha: 1
 --- !u!1 &1631456322
 GameObject:
   m_ObjectHideFlags: 0
@@ -799,6 +895,7 @@ GameObject:
   - component: {fileID: 1631456323}
   - component: {fileID: 1631456325}
   - component: {fileID: 1631456324}
+  - component: {fileID: 1631456326}
   m_Layer: 0
   m_Name: Quit
   m_TagString: Untagged
@@ -851,7 +948,7 @@ MonoBehaviour:
     m_FontSize: 8
     m_FontStyle: 0
     m_BestFit: 0
-    m_MinSize: 10
+    m_MinSize: 8
     m_MaxSize: 40
     m_Alignment: 4
     m_AlignByGeometry: 0
@@ -868,6 +965,21 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1631456322}
   m_CullTransparentMesh: 1
+--- !u!114 &1631456326
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1631456322}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cfabb0440166ab443bba8876756fdfa9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Shadow
+  m_EffectColor: {r: 0, g: 0, b: 0, a: 0.5}
+  m_EffectDistance: {x: 1, y: -1}
+  m_UseGraphicAlpha: 1
 --- !u!1 &1865580911
 GameObject:
   m_ObjectHideFlags: 0
@@ -879,6 +991,7 @@ GameObject:
   - component: {fileID: 1865580912}
   - component: {fileID: 1865580914}
   - component: {fileID: 1865580913}
+  - component: {fileID: 1865580915}
   m_Layer: 0
   m_Name: Name
   m_TagString: Untagged
@@ -932,7 +1045,7 @@ MonoBehaviour:
     m_FontStyle: 0
     m_BestFit: 0
     m_MinSize: 10
-    m_MaxSize: 40
+    m_MaxSize: 56
     m_Alignment: 4
     m_AlignByGeometry: 0
     m_RichText: 1
@@ -948,6 +1061,21 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1865580911}
   m_CullTransparentMesh: 1
+--- !u!114 &1865580915
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1865580911}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cfabb0440166ab443bba8876756fdfa9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Shadow
+  m_EffectColor: {r: 0, g: 0, b: 0, a: 0.5}
+  m_EffectDistance: {x: 1, y: -1}
+  m_UseGraphicAlpha: 1
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

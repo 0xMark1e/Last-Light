@@ -70,8 +70,7 @@ public class GameClock : MonoBehaviour
             Night++;
             timeLeft = dayLength;
             sound.Play(sound.dayBreaks);
-            foreach (var pickup in FindObjectsByType<Pickup>(FindObjectsInactive.Include))
-                pickup.gameObject.SetActive(true);
+            FindAnyObjectByType<WorldGen>().NewDay();
         }
     }
 }

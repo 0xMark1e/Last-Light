@@ -13,8 +13,8 @@ GameObject:
   - component: {fileID: 4814328776123246608}
   - component: {fileID: 8969097805029844447}
   - component: {fileID: 5551942987683922914}
-  m_Layer: 0
-  m_Name: Barricade
+  m_Layer: 10
+  m_Name: Wall
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -167,3 +167,4 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 80c86d2e4c598bb48944ab42afd5f027, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Barricade
+  kind: 0

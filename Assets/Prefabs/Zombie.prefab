@@ -13,7 +13,7 @@ GameObject:
   - component: {fileID: 3245220893840885567}
   - component: {fileID: 325077183675284747}
   - component: {fileID: 1070713154579785515}
-  m_Layer: 0
+  m_Layer: 9
   m_Name: Zombie
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -128,7 +128,11 @@ MonoBehaviour:
   speed: 2
   biteDamage: 1
   secondsBetweenBites: 1
+  groansPerSecond: 0.05
+  hearingDistance: 15
+  forgetDistance: 50
   sprite: {fileID: 6489503859091828993}
+  bloodPrefab: {fileID: 5657405298962681285, guid: 30b333e90d08a9f4cb7e33226abc0893, type: 3}
 --- !u!1 &6935098810814621302
 GameObject:
   m_ObjectHideFlags: 0
