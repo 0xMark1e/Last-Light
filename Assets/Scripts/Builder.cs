@@ -12,7 +12,7 @@ public class Builder : MonoBehaviour
     {
         public string name;
         public Buildable prefab;
-        public int cost = 2;
+        public int cost = 1;
     }
 
     public Piece[] pieces;

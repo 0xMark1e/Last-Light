@@ -16,6 +16,7 @@ public class WorldGen : MonoBehaviour
     public int seed;                // 0 = a new town every run
     public int loadRadius = 1;      // blocks kept around the player's block in each direction
     public float gunChance = 0.05f; // chance that a piece of loot is a gun
+    public int chopsPerTree = 3;    // wood a tree gives before it falls
 
     const int Grass = 888, Sidewalk = 741, Asphalt = 714, Dirt = 892, None = -1;
     const int LaneLineH = 750, LaneLineV = 787; // white dashes on the top / left edge of a tile, between the two lanes
@@ -32,6 +33,8 @@ public class WorldGen : MonoBehaviour
     readonly Dictionary<int, TileBase> byId = new();
     readonly Dictionary<Vector2Int, GameObject> chunks = new();
     readonly HashSet<string> taken = new(); // loot picked up today
+    readonly HashSet<Vector2Int> felled = new(); // trees cut down, by world cell; they don't grow back
+    readonly Dictionary<Vector2Int, int> chopped = new(); // chops taken by trees still standing
     readonly List<Vector2Int> far = new();
     Transform player;
 
@@ -62,6 +65,46 @@ public class WorldGen : MonoBehaviour
     }
 
     public void Take(string lootId) => taken.Add(lootId);
+
+    // The nearest tree within reach of a spot, by world cell
+    public bool FindTree(Vector2 near, float reach, out Vector2Int tree)
+    {
+        tree = default;
+        float best = reach;
+        var centre = Builder.Cell(near);
+        int r = Mathf.CeilToInt(reach);
+        for (int dx = -r; dx <= r; dx++)
+            for (int dy = -r; dy <= r; dy++)
+            {
+                var cell = centre + new Vector2Int(dx, dy);
+                float distance = Vector2.Distance(cell, near);
+                if (distance > best || !IsTree(SolidAt(cell, out var local), local)) continue;
+                best = distance;
+                tree = cell;
+            }
+        return best < reach;
+    }
+
+    // One chop at a tree. Returns true when it falls; then it's gone for the rest of the run.
+    public bool Chop(Vector2Int tree)
+    {
+        chopped[tree] = chopped.GetValueOrDefault(tree) + 1;
+        if (chopped[tree] < chopsPerTree) return false;
+        chopped.Remove(tree);
+        felled.Add(tree);
+        SolidAt(tree, out var local).SetTile(local, null);
+        return true;
+    }
+
+    Tilemap SolidAt(Vector2Int cell, out Vector3Int local)
+    {
+        var block = new Vector2Int(Mathf.FloorToInt((float)cell.x / Size), Mathf.FloorToInt((float)cell.y / Size));
+        local = new Vector3Int(cell.x - block.x * Size, cell.y - block.y * Size, 0);
+        return chunks.TryGetValue(block, out var chunk) ? chunk.transform.Find("Solid").GetComponent<Tilemap>() : null;
+    }
+
+    bool IsTree(Tilemap solid, Vector3Int local) =>
+        solid && solid.GetTile(local) is { } tile && System.Array.IndexOf(trees, int.Parse(tile.name.Substring(5))) >= 0;
 
     // A new morning: every piece of loot is back
     public void NewDay()
@@ -160,6 +203,9 @@ public class WorldGen : MonoBehaviour
                 p.zombies.Add(cell);
                 p.used[cell.x + cell.y * Size] = true;
             }
+
+        for (int i = 0; i < p.solid.Length; i++)
+            if (felled.Contains(p.World(i % Size, i / Size))) p.solid[i] = None;
 
         var chunk = Instantiate(chunkPrefab, new Vector3(block.x * Size - 0.5f, block.y * Size - 0.5f, 0), Quaternion.identity, transform);
         chunk.name = $"Block {block.x},{block.y}";

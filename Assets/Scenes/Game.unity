@@ -730,19 +730,19 @@ MonoBehaviour:
   pieces:
   - name: Wall
     prefab: {fileID: 5551942987683922914, guid: f29f1f0c80c89cc4687dc72dbbb73395, type: 3}
-    cost: 2
+    cost: 1
   - name: Stairs
     prefab: {fileID: 14327883186530681, guid: 0f0f1c37d87b1ce45b2f1ed73d80e944, type: 3}
-    cost: 2
+    cost: 1
   - name: Gate
     prefab: {fileID: 2463238081924580065, guid: b2dcb9226a99e3f4785a2baf344db6e7, type: 3}
-    cost: 3
+    cost: 1
   - name: Spikes
     prefab: {fileID: 8475464633092726892, guid: de9fcc40a2d30c24e8794f561759fff3, type: 3}
-    cost: 2
+    cost: 1
   - name: Fire Barrel
     prefab: {fileID: 697549931565070818, guid: 0342cbc449a104449be6232650bd0b13, type: 3}
-    cost: 3
+    cost: 1
   reach: 3
   ghost: {fileID: 1984915706}
   canBuild: {r: 0.3, g: 1, b: 0.3, a: 0.4}
@@ -773,7 +773,7 @@ Transform:
   m_GameObject: {fileID: 249075222}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0.22, y: 0, z: 0}
+  m_LocalPosition: {x: 0.16, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -3167,7 +3167,7 @@ Transform:
   m_GameObject: {fileID: 1372511495}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: -0.25, z: 0}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -4215,7 +4215,7 @@ Transform:
   m_GameObject: {fileID: 1926849560}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0.72, y: 0, z: 0}
+  m_LocalPosition: {x: 0.66, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:

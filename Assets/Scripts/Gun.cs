@@ -44,7 +44,7 @@ public class Gun : MonoBehaviour
     Sound sound;
     CameraShake shake;
     SpriteRenderer flashSprite;
-    Sprite speck;
+    public Sprite Speck { get; private set; } // a plain square, for sparks, casings and chips
     Vector3 heldRest;
     int current;
     float nextShot, kick;
@@ -57,7 +57,7 @@ public class Gun : MonoBehaviour
         sound = FindAnyObjectByType<Sound>();
         shake = Camera.main.GetComponent<CameraShake>();
         flashSprite = flash.GetComponentInChildren<SpriteRenderer>(true);
-        speck = bulletPrefab.GetComponent<SpriteRenderer>().sprite;
+        Speck = bulletPrefab.GetComponent<SpriteRenderer>().sprite;
         heldRest = held.transform.localPosition;
     }
 
@@ -95,7 +95,7 @@ public class Gun : MonoBehaviour
         shake.Shake(Current.shake, 0.12f);
         kick = 1;
         flash.transform.localScale = Vector3.one * Random.Range(0.75f, 1.25f);
-        flashSprite.sortingOrder = held.sortingOrder + 1;
+        flashSprite.sortingOrder = held.sortingOrder + 2; // over the hands too
         flash.SetActive(true);
         CancelInvoke(nameof(HideFlash));
         Invoke(nameof(HideFlash), flashSeconds);
@@ -103,7 +103,7 @@ public class Gun : MonoBehaviour
         // Spent casing flicks out of the underside of the gun and lands clear of your body
         var gun = held.transform;
         Vector2 eject = (gun.TransformVector(Vector3.down) + gun.TransformVector(Vector3.left) * 0.4f).normalized; // TransformVector follows the mirrored aim
-        Debris.Spawn(speck, held.sharedMaterial, 1, gun.position, eject * Random.Range(3f, 4.5f), casingColor,
+        Debris.Spawn(Speck, held.sharedMaterial, 0, gun.position, eject * Random.Range(3f, 4.5f), casingColor,
             new Vector2(0.125f, 0.0625f), 4f, 7f, 400f);
         for (int i = 0; i < Current.pellets; i++)
         {

@@ -393,7 +393,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 1
     m_VerticalOverflow: 1
     m_LineSpacing: 1
-  m_Text: "RIGHT CLICK build  \xB7  SCROLL or Q / E choose: wall, stairs, gate, spikes, fire barrel"
+  m_Text: "RIGHT CLICK build (1 wood)  \xB7  SCROLL or Q / E choose  \xB7  HOLD F at a tree to chop wood"
 --- !u!222 &886607165
 CanvasRenderer:
   m_ObjectHideFlags: 0

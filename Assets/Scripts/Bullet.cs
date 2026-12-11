@@ -16,7 +16,7 @@ public class Bullet : MonoBehaviour
         if (other.TryGetComponent(out Health health))
         {
             health.Damage(damage);
-            Burst(look, health.flash ? health.flash.sharedMaterial : look.sharedMaterial, bloodColor, 4, forward, 1, 1.5f);
+            Burst(look, health.flash ? health.flash.sharedMaterial : look.sharedMaterial, bloodColor, 4, forward, 0, 1.5f);
         }
         else
         {

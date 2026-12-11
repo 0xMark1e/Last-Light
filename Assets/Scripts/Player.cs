@@ -1,19 +1,21 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-// Moves with WASD, aims with the mouse.
+// Moves with WASD and turns to face the mouse, gun in both hands. Hold F next to a tree to chop it for wood.
 // Stairs lead up onto walls. On top of a wall zombies can't reach you, walls stop blocking you, and you can only walk
 // along walls and stairs. Walk back down the stairs to leave. If the wall under you breaks, you fall and get hurt.
 public class Player : MonoBehaviour
 {
     public float speed = 5f;
     public Transform aim;             // turns toward the mouse; holds the gun
-    public SpriteRenderer sprite;     // faces the camera, flips to look left or right
+    public SpriteRenderer sprite;     // the survivor seen from above, turned with the aim
     public SpriteRenderer gunSprite;
     public int wood;
     public int maxWood = 20;
     public float climbHeight = 0.4f;  // how far up you are drawn when standing on a wall
     public float secondsPerStep = 0.3f;
+    public float chopReach = 1.6f;
+    public float secondsPerChop = 0.4f;
 
     public bool Elevated { get; private set; } // standing on a wall
     public bool OnStairs { get; private set; }
@@ -24,9 +26,13 @@ public class Player : MonoBehaviour
     Builder builder;
     Sound sound;
     CameraShake shake;
+    WorldGen world;
+    Hud hud;
+    Gun gun;
     Vector3 aimRest;
     int playerLayer, buildLayer, zombieLayer;
-    float walkTime, nextStep;
+    float walkTime, nextStep, nextChop;
+    bool toldAboutChopping;
 
     void Awake()
     {
@@ -39,6 +45,9 @@ public class Player : MonoBehaviour
         builder = GetComponent<Builder>();
         sound = FindAnyObjectByType<Sound>();
         shake = Camera.main.GetComponent<CameraShake>();
+        world = FindAnyObjectByType<WorldGen>();
+        hud = FindAnyObjectByType<Hud>();
+        gun = GetComponentInChildren<Gun>();
         aimRest = aim.localPosition;
         playerLayer = gameObject.layer;
         buildLayer = LayerMask.NameToLayer("Build");
@@ -56,7 +65,7 @@ public class Player : MonoBehaviour
     void Die()
     {
         enabled = false;
-        GetComponentInChildren<Gun>().enabled = false;
+        gun.enabled = false;
         builder.enabled = false;
         body.linearVelocity = Vector2.zero;
     }
@@ -66,14 +75,48 @@ public class Player : MonoBehaviour
         Vector2 mouse = Camera.main.ScreenToWorldPoint(Mouse.current.position.ReadValue());
         Vector2 dir = mouse - (Vector2)aim.position;
         aim.rotation = Quaternion.Euler(0, 0, Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg);
-        sprite.flipX = dir.x < 0;
-        aim.localScale = new Vector3(1, dir.x < 0 ? -1 : 1, 1); // mirror gun, muzzle and flash so the gun stays upright and in the lower hand
-        gunSprite.sortingOrder = sprite.sortingOrder + (dir.y > Mathf.Abs(dir.x) * 0.6f ? -1 : 1); // aiming up, the gun is behind you
+        aim.localScale = new Vector3(1, dir.x < 0 ? -1 : 1, 1); // aiming left, mirror so the side-on gun stays upright
+        sprite.transform.localRotation = aim.localRotation; // the body turns with the gun
+        sprite.transform.localScale = aim.localScale;
+        gunSprite.sortingOrder = sprite.sortingOrder - 1; // under the hands, so it is always held
 
         float height = Elevated ? climbHeight : OnStairs ? climbHeight / 2 : 0;
         float bob = walkTime > 0 ? Mathf.Abs(Mathf.Sin(walkTime * 14f)) * 0.06f : 0;
         sprite.transform.localPosition = new Vector3(0, height + bob, 0);
-        aim.localPosition = aimRest + new Vector3(0, height, 0);
+        aim.localPosition = aimRest + new Vector3(0, height + bob, 0);
+
+        Chop();
+    }
+
+    // Hold F next to a tree: a piece of wood per chop, and after a few chops the tree falls
+    void Chop()
+    {
+        bool holding = Keyboard.current.fKey.isPressed;
+        if ((!holding && toldAboutChopping) || !world.FindTree(body.position, chopReach, out var tree)) return;
+        if (!toldAboutChopping)
+        {
+            toldAboutChopping = true;
+            hud.Toast("HOLD F TO CHOP TREES FOR WOOD");
+        }
+        if (!holding || Time.time < nextChop) return;
+        nextChop = Time.time + secondsPerChop;
+        if (wood >= maxWood)
+        {
+            hud.Toast("CAN'T CARRY MORE WOOD");
+            return;
+        }
+        wood++;
+        sound.Play(sound.barricadeHit, 0.6f);
+        shake.Shake(0.05f, 0.08f);
+        bool fell = world.Chop(tree);
+        hud.Toast(fell ? "TIMBER!  +1 WOOD" : "+1 WOOD");
+        Vector2 away = ((Vector2)tree - body.position).normalized;
+        for (int i = 0; i < (fell ? 10 : 4); i++)
+        {
+            Vector2 velocity = Quaternion.Euler(0, 0, Random.Range(-80f, 80f)) * (fell ? Random.insideUnitCircle.normalized : -away) * Random.Range(1.5f, 4f);
+            Color colour = fell && i % 2 == 0 ? new Color(0.48f, 0.68f, 0.17f) : new Color(0.77f, 0.56f, 0.36f); // leaves, wood chips
+            Debris.Spawn(gun.Speck, sprite.sharedMaterial, 0, tree, velocity, colour, Vector2.one * 0.0625f, 1.2f, 8f);
+        }
     }
 
     void FixedUpdate()
