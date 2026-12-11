@@ -34,14 +34,20 @@ public class Gun : MonoBehaviour
     public GameObject flash; // muzzle flash sprite and light, shown for a moment per shot
     public SpriteRenderer held; // the gun in the player's hand
     public float flashSeconds = 0.05f;
+    public float recoil = 0.6f;       // how far the gun kicks back per shot, times the gun's shake
+    public float recoilRecovery = 10f; // per second
+    public Color casingColor = new(0.85f, 0.65f, 0.25f);
 
     public Weapon Current => weapons[current];
 
     InputAction attack;
     Sound sound;
     CameraShake shake;
+    SpriteRenderer flashSprite;
+    Sprite speck;
+    Vector3 heldRest;
     int current;
-    float nextShot;
+    float nextShot, kick;
 
     void Start() => held.sprite = Current.sprite;
 
@@ -50,6 +56,9 @@ public class Gun : MonoBehaviour
         attack = InputSystem.actions.FindAction("Attack");
         sound = FindAnyObjectByType<Sound>();
         shake = Camera.main.GetComponent<CameraShake>();
+        flashSprite = flash.GetComponentInChildren<SpriteRenderer>(true);
+        speck = bulletPrefab.GetComponent<SpriteRenderer>().sprite;
+        heldRest = held.transform.localPosition;
     }
 
     public void Give(int slot)
@@ -62,6 +71,9 @@ public class Gun : MonoBehaviour
     void Update()
     {
         if (Time.timeScale == 0) return; // paused
+        kick = Mathf.MoveTowards(kick, 0, recoilRecovery * Time.deltaTime);
+        held.transform.SetLocalPositionAndRotation(heldRest + Vector3.left * kick * Current.shake * recoil,
+            Quaternion.Euler(0, 0, kick * 10f)); // back and muzzle up
         for (int i = 0; i < weapons.Length; i++)
             if (weapons[i].owned && i != current && Keyboard.current[Key.Digit1 + i].wasPressedThisFrame)
             {
@@ -81,9 +93,18 @@ public class Gun : MonoBehaviour
         ammo--;
         sound.Play(Current.sound, 0.7f);
         shake.Shake(Current.shake, 0.12f);
+        kick = 1;
+        flash.transform.localScale = Vector3.one * Random.Range(0.75f, 1.25f);
+        flashSprite.sortingOrder = held.sortingOrder + 1;
         flash.SetActive(true);
         CancelInvoke(nameof(HideFlash));
         Invoke(nameof(HideFlash), flashSeconds);
+
+        // Spent casing flicks out of the underside of the gun and lands clear of your body
+        var gun = held.transform;
+        Vector2 eject = (gun.TransformVector(Vector3.down) + gun.TransformVector(Vector3.left) * 0.4f).normalized; // TransformVector follows the mirrored aim
+        Debris.Spawn(speck, held.sharedMaterial, 1, gun.position, eject * Random.Range(3f, 4.5f), casingColor,
+            new Vector2(0.125f, 0.0625f), 4f, 7f, 400f);
         for (int i = 0; i < Current.pellets; i++)
         {
             var rotation = transform.rotation * Quaternion.Euler(0, 0, Random.Range(-Current.spread, Current.spread) / 2);

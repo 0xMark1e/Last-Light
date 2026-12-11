@@ -31,6 +31,9 @@ public class Player : MonoBehaviour
     void Awake()
     {
         body = GetComponent<Rigidbody2D>();
+        // Keyboard and mouse only. A connected gamepad whose stick rests off-centre (or a misread Bluetooth pad)
+        // otherwise wins the Move action over WASD and the player can't be steered.
+        InputSystem.actions.bindingMask = InputBinding.MaskByGroup("Keyboard&Mouse");
         move = InputSystem.actions.FindAction("Move");
         health = GetComponent<Health>();
         builder = GetComponent<Builder>();
@@ -64,7 +67,8 @@ public class Player : MonoBehaviour
         Vector2 dir = mouse - (Vector2)aim.position;
         aim.rotation = Quaternion.Euler(0, 0, Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg);
         sprite.flipX = dir.x < 0;
-        gunSprite.flipY = dir.x < 0;
+        aim.localScale = new Vector3(1, dir.x < 0 ? -1 : 1, 1); // mirror gun, muzzle and flash so the gun stays upright and in the lower hand
+        gunSprite.sortingOrder = sprite.sortingOrder + (dir.y > Mathf.Abs(dir.x) * 0.6f ? -1 : 1); // aiming up, the gun is behind you
 
         float height = Elevated ? climbHeight : OnStairs ? climbHeight / 2 : 0;
         float bob = walkTime > 0 ? Mathf.Abs(Mathf.Sin(walkTime * 14f)) * 0.06f : 0;
@@ -121,6 +125,5 @@ public class Player : MonoBehaviour
         Physics2D.IgnoreLayerCollision(playerLayer, buildLayer, elevated || stairs); // climb onto and walk along walls
         Physics2D.IgnoreLayerCollision(playerLayer, zombieLayer, elevated);         // up there zombies can't touch you
         sprite.sortingOrder = elevated ? 7 : 2;
-        gunSprite.sortingOrder = sprite.sortingOrder + 1;
     }
 }
