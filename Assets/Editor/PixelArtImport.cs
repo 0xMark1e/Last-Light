@@ -10,6 +10,7 @@ class PixelArtImport : AssetPostprocessor
         if (!assetImporter.importSettingsMissing) return;
         var t = (TextureImporter)assetImporter;
         t.textureType = TextureImporterType.Sprite;
+        t.spriteImportMode = SpriteImportMode.Single; // whole image, not trimmed to its pixels, so tiles line up on the grid
         t.spritePixelsPerUnit = 16;
         t.filterMode = FilterMode.Point;
         t.textureCompression = TextureImporterCompression.Uncompressed;

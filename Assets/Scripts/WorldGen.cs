@@ -3,7 +3,7 @@ using UnityEngine;
 using UnityEngine.Tilemaps;
 
 // Builds an endless town around the player out of 24x24-tile city blocks, generated from the run's seed.
-// Every block has a road along its bottom and left edge, so the roads form a grid, then sidewalks and a lot:
+// Every block has a two-lane road along its bottom and left edge, so the roads form a grid, then sidewalks and a lot:
 // houses, a park, a parking lot, a patch of forest or a plaza, with loot and sleeping zombies.
 // Blocks far from the player are removed, and built again the same way if the player comes back.
 public class WorldGen : MonoBehaviour
@@ -17,14 +17,17 @@ public class WorldGen : MonoBehaviour
     public int loadRadius = 1;      // blocks kept around the player's block in each direction
     public float gunChance = 0.05f; // chance that a piece of loot is a gun
 
-    const int Grass = 888, Sidewalk = 741, Road = 750, RoadH = 716, RoadV = 753, Dirt = 892, Asphalt = 750, None = -1;
+    const int Grass = 888, Sidewalk = 741, Asphalt = 714, Dirt = 892, None = -1;
+    const int LaneLineH = 750, LaneLineV = 787; // white dashes on the top / left edge of a tile, between the two lanes
+    const int RoadWidth = 4, LotStart = 5, LotEnd = 22; // roads are two lanes of two tiles; sidewalks at 4 and 23
     readonly int[] trees = { 512, 513, 515, 516 };
     readonly int[] props = { 605, 606, 530, 531, 496, 497, 533, 680 };
     readonly int[] roofs = { 0, 8, 16, 24 };
     readonly int[] walls = { 185, 189, 193 };
     readonly int[] doors = { 982, 985, 988 };
-    readonly int[] carsSideways = { 623, 771, 919 }; // top-left tile of a 3x2 car
-    readonly int[] carsUpright = { 697, 845, 993 };  // top-left tile of a 2x2 car
+    // Top-left tile of each car: side views are 3x2 tiles, views from above 2x2
+    readonly int[] carsLeft = { 623, 771, 919 }, carsRight = { 626, 774, 922 };
+    readonly int[] carsUp = { 697, 845, 993 }, carsDown = { 699, 847, 995 };
 
     readonly Dictionary<int, TileBase> byId = new();
     readonly Dictionary<Vector2Int, GameObject> chunks = new();
@@ -108,7 +111,7 @@ public class WorldGen : MonoBehaviour
         {
             for (int tries = 0; tries < 40; tries++)
             {
-                int x = Range(4, 22), y = Range(4, 22);
+                int x = Range(LotStart, LotEnd), y = Range(LotStart, LotEnd);
                 if (Open(x, y)) { cell = new Vector2Int(x, y); return true; }
             }
             cell = default;
@@ -128,15 +131,15 @@ public class WorldGen : MonoBehaviour
         unchecked { hash = (seed * 73856093) ^ (block.x * 19349663) ^ (block.y * 83492791); }
         var p = new Plan(hash, block);
 
-        // Roads on the bottom three rows and left three columns, sidewalks around the lot
+        // Two-lane roads on the bottom and left four tiles, dashed between the lanes; sidewalks around the lot
         for (int x = 0; x < Size; x++)
             for (int y = 0; y < Size; y++)
             {
-                bool roadX = x < 3, roadY = y < 3;
-                int id = roadX && roadY ? Road
-                    : roadY ? (y == 1 ? RoadH : Road)
-                    : roadX ? (x == 1 ? RoadV : Road)
-                    : x == 3 || y == 3 || x == Size - 1 || y == Size - 1 ? Sidewalk
+                bool roadX = x < RoadWidth, roadY = y < RoadWidth;
+                int id = roadX && roadY ? Asphalt
+                    : roadY ? (y == 1 ? LaneLineH : Asphalt)
+                    : roadX ? (x == 2 ? LaneLineV : Asphalt)
+                    : x == RoadWidth || y == RoadWidth || x == Size - 1 || y == Size - 1 ? Sidewalk
                     : Grass;
                 p.Set(p.ground, x, y, id);
             }
@@ -201,7 +204,7 @@ public class WorldGen : MonoBehaviour
         for (int built = 0, tries = 0; built < wanted && tries < 30; tries++)
         {
             int w = p.Range(6, 10), h = p.Range(5, 8);
-            int x0 = p.Range(4, 23 - w), y0 = p.Range(5, 23 - h); // keeps a row in front of the door
+            int x0 = p.Range(LotStart, LotEnd + 1 - w), y0 = p.Range(LotStart + 1, LotEnd + 1 - h); // keeps a row in front of the door
             if (!p.AreaOpen(x0 - 1, y0 - 1, w + 2, h + 2)) continue;
             Building(p, x0, y0, w, h);
             built++;
@@ -246,7 +249,7 @@ public class WorldGen : MonoBehaviour
 
     void Park(Plan p)
     {
-        for (int i = 4; i <= 22; i++)
+        for (int i = LotStart; i <= LotEnd; i++)
         {
             p.Set(p.ground, 13, i, Dirt);
             p.Set(p.ground, i, 13, Dirt);
@@ -263,20 +266,20 @@ public class WorldGen : MonoBehaviour
 
     void Parking(Plan p)
     {
-        for (int x = 4; x <= 22; x++)
-            for (int y = 4; y <= 22; y++)
+        for (int x = LotStart; x <= LotEnd; x++)
+            for (int y = LotStart; y <= LotEnd; y++)
                 p.Set(p.ground, x, y, Asphalt);
-        for (int y = 6; y <= 18; y += 4)
-            for (int x = 5; x <= 17; x += 4)
-                if (p.Chance(0.5) && p.AreaOpen(x, y, 3, 2)) Car(p, x, y, true);
+        for (int y = 7; y <= 19; y += 4)
+            for (int x = 6; x <= 18; x += 4)
+                if (p.Chance(0.5) && p.AreaOpen(x, y, 3, 2)) Car(p, x, y, p.Chance(0.5) ? carsLeft : carsRight, 3);
         for (int i = p.Range(1, 3); i > 0; i--)
             if (p.RandomOpenCell(out var cell)) p.AddLoot(cell, Roll(p, 'a', 'w', 0.7));
     }
 
     void Forest(Plan p)
     {
-        for (int x = 4; x <= 22; x++)
-            for (int y = 4; y <= 22; y++)
+        for (int x = LotStart; x <= LotEnd; x++)
+            for (int y = LotStart; y <= LotEnd; y++)
                 if (Mathf.Abs(x - 13) + Mathf.Abs(y - 13) > 3 && p.Chance(0.4)) p.Set(p.solid, x, y, p.Pick(trees));
         for (int i = 0; i < 2; i++)
             if (p.RandomOpenCell(out var cell)) p.AddLoot(cell, Roll(p, 'w', 'a', 0.75));
@@ -284,8 +287,8 @@ public class WorldGen : MonoBehaviour
 
     void Plaza(Plan p)
     {
-        for (int x = 4; x <= 22; x++)
-            for (int y = 4; y <= 22; y++)
+        for (int x = LotStart; x <= LotEnd; x++)
+            for (int y = LotStart; y <= LotEnd; y++)
             {
                 p.Set(p.ground, x, y, Sidewalk);
                 if (x % 4 == 2 && y % 4 == 2 && (x != 14 || y != 14)) p.Set(p.solid, x, y, p.Pick(trees));
@@ -295,34 +298,37 @@ public class WorldGen : MonoBehaviour
             if (p.RandomOpenCell(out var cell)) p.AddLoot(cell, Roll(p, 'a', 'w', 0.7));
     }
 
-    // Abandoned cars and the odd barrier on this block's roads, never right next to the start
+    // Abandoned cars and the odd barrier on this block's roads, never right next to the start.
+    // Each car stays in its lane and faces the way traffic drives on the right.
     void RoadClutter(Plan p)
     {
-        for (int x = 4; x <= 19; x++)
-            if (p.Chance(0.06) && p.AreaOpen(x, 0, 3, 2))
-            {
-                Car(p, x, 0, true);
-                x += 4;
-            }
-        for (int y = 4; y <= 19; y++)
-            if (p.Chance(0.06))
-            {
-                int lane = p.Range(0, 1);
-                if (!p.AreaOpen(lane, y, 2, 2)) continue;
-                Car(p, lane, y, false);
-                y += 4;
-            }
+        for (int x = RoadWidth + 1; x <= Size - 4; x++)
+        {
+            bool eastbound = p.Chance(0.5); // bottom lane drives east, top lane west
+            int y = eastbound ? 0 : 2;
+            if (!p.Chance(0.06) || !p.AreaOpen(x, y, 3, 2)) continue;
+            Car(p, x, y, eastbound ? carsRight : carsLeft, 3);
+            x += 4;
+        }
+        for (int y = RoadWidth + 1; y <= Size - 3; y++)
+        {
+            bool northbound = p.Chance(0.5); // right lane drives north, left lane south
+            int x = northbound ? 2 : 0;
+            if (!p.Chance(0.06) || !p.AreaOpen(x, y, 2, 2)) continue;
+            Car(p, x, y, northbound ? carsUp : carsDown, 2);
+            y += 4;
+        }
         if (p.Chance(0.3))
         {
-            int x = p.Range(4, 20), y = p.Range(0, 2);
+            int x = p.Range(RoadWidth + 1, Size - 2), y = p.Range(0, RoadWidth - 1);
             if (p.AreaOpen(x, y, 1, 1)) p.Set(p.solid, x, y, 209);
         }
     }
 
-    void Car(Plan p, int x, int y, bool sideways)
+    void Car(Plan p, int x, int y, int[] kinds, int width)
     {
-        int top = p.Pick(sideways ? carsSideways : carsUpright), w = sideways ? 3 : 2;
-        for (int i = 0; i < w; i++)
+        int top = p.Pick(kinds);
+        for (int i = 0; i < width; i++)
         {
             p.Set(p.solid, x + i, y + 1, top + i);
             p.Set(p.solid, x + i, y, top + 37 + i);
