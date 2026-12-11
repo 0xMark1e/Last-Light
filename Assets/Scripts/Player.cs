@@ -21,7 +21,6 @@ public class Player : MonoBehaviour
     public bool OnStairs { get; private set; }
 
     Rigidbody2D body;
-    InputAction move;
     Health health;
     Builder builder;
     Sound sound;
@@ -37,10 +36,6 @@ public class Player : MonoBehaviour
     void Awake()
     {
         body = GetComponent<Rigidbody2D>();
-        // Keyboard and mouse only. A connected gamepad whose stick rests off-centre (or a misread Bluetooth pad)
-        // otherwise wins the Move action over WASD and the player can't be steered.
-        InputSystem.actions.bindingMask = InputBinding.MaskByGroup("Keyboard&Mouse");
-        move = InputSystem.actions.FindAction("Move");
         health = GetComponent<Health>();
         builder = GetComponent<Builder>();
         sound = FindAnyObjectByType<Sound>();
@@ -131,7 +126,7 @@ public class Player : MonoBehaviour
         }
         if (onWall != Elevated || onStairs != OnStairs) SetLevel(onWall, onStairs);
 
-        Vector2 velocity = move.ReadValue<Vector2>() * speed;
+        Vector2 velocity = MoveKeys() * speed;
         if (Elevated)
         {
             // Up on the walls you can only step onto more wall or stairs
@@ -153,6 +148,16 @@ public class Player : MonoBehaviour
             }
         }
         else walkTime = 0;
+    }
+
+    // WASD or the arrow keys, read straight from the keyboard like every other key in the game
+    static Vector2 MoveKeys()
+    {
+        var k = Keyboard.current;
+        if (k == null) return Vector2.zero;
+        float x = (k.dKey.isPressed || k.rightArrowKey.isPressed ? 1 : 0) - (k.aKey.isPressed || k.leftArrowKey.isPressed ? 1 : 0);
+        float y = (k.wKey.isPressed || k.upArrowKey.isPressed ? 1 : 0) - (k.sKey.isPressed || k.downArrowKey.isPressed ? 1 : 0);
+        return new Vector2(x, y).normalized;
     }
 
     bool CanStand(Vector2 position)

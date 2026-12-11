@@ -40,7 +40,6 @@ public class Gun : MonoBehaviour
 
     public Weapon Current => weapons[current];
 
-    InputAction attack;
     Sound sound;
     CameraShake shake;
     SpriteRenderer flashSprite;
@@ -53,7 +52,6 @@ public class Gun : MonoBehaviour
 
     void Awake()
     {
-        attack = InputSystem.actions.FindAction("Attack");
         sound = FindAnyObjectByType<Sound>();
         shake = Camera.main.GetComponent<CameraShake>();
         flashSprite = flash.GetComponentInChildren<SpriteRenderer>(true);
@@ -82,7 +80,8 @@ public class Gun : MonoBehaviour
                 sound.Play(sound.switchGun);
             }
 
-        bool trigger = Current.automatic ? attack.IsPressed() : attack.WasPressedThisFrame();
+        var fire = Mouse.current.leftButton;
+        bool trigger = Current.automatic ? fire.isPressed : fire.wasPressedThisFrame;
         if (!trigger || Time.time < nextShot) return;
         nextShot = Time.time + 1f / Current.shotsPerSecond;
         if (ammo <= 0)
