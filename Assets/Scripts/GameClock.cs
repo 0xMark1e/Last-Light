@@ -19,6 +19,7 @@ public class GameClock : MonoBehaviour
     public int Night { get; private set; } = 1;
     public bool IsNight { get; private set; }
     public bool Won { get; private set; }
+    public float TimeLeft => timeLeft;
 
     float timeLeft;
     Color dayColor;
@@ -67,12 +68,4 @@ public class GameClock : MonoBehaviour
     }
 
     void Restart() => SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
-
-    // ponytail: placeholder readout, replaced by the real HUD in step 4
-    void OnGUI()
-    {
-        int seconds = Mathf.CeilToInt(timeLeft);
-        var text = Won ? $"You survived {nights} nights!" : $"{(IsNight ? "Night" : "Day")} {Night}   {seconds / 60}:{seconds % 60:00}";
-        GUI.Label(new Rect(10, 30, 300, 30), text);
-    }
 }
