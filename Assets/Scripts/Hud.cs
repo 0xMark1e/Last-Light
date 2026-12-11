@@ -49,7 +49,7 @@ public class Hud : MonoBehaviour
         Show(ammoBar, ammoText, gun.ammo, gun.maxAmmo);
         Show(woodBar, woodText, player.wood, player.maxWood);
         weaponText.text = gun.Current.name.ToUpper();
-        buildText.text = $"BUILD {builder.Current.name.ToUpper()} ({builder.Current.cost} WOOD)";
+        buildText.text = builder.Building ? $"BUILDING {builder.Current.name.ToUpper()} ({builder.Current.cost} WOOD)  B STOP" : "B  BUILD";
         int seconds = Mathf.CeilToInt(clock.TimeLeft);
         clockText.text = clock.Won ? "SUNRISE" : $"{(clock.IsNight ? "NIGHT" : "DAY")} {clock.Night}   {seconds / 60}:{seconds % 60:00}";
 

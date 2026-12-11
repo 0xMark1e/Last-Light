@@ -2,8 +2,9 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-// Right-click builds the chosen piece on the grid cell under the mouse, if it is within reach, empty, and you have the wood.
-// Mouse wheel (or Q / E) chooses the piece: wall, stairs, gate, spikes, fire barrel.
+// B turns build mode on and off. While it is on, the gun holds fire and the chosen piece shows on the grid cell under
+// the mouse: green if it is within reach, empty, and you have the wood, red if not. A click builds it there.
+// Mouse wheel (or Q / E) chooses the piece while building: wall, stairs, gate, spikes, fire barrel.
 // Also keeps track of what is built where, so the player can tell when they stand on a wall or stairs.
 public class Builder : MonoBehaviour
 {
@@ -22,9 +23,11 @@ public class Builder : MonoBehaviour
     public Color blocked = new(1f, 0.3f, 0.3f, 0.5f);
 
     public Piece Current => pieces[current];
+    public bool Building { get; private set; }
 
     readonly Dictionary<Vector2Int, Buildable> built = new();
     Player player;
+    Hud hud;
     Sound sound;
     int current;
 
@@ -42,11 +45,20 @@ public class Builder : MonoBehaviour
     {
         player = GetComponent<Player>();
         sound = FindAnyObjectByType<Sound>();
+        hud = FindAnyObjectByType<Hud>();
     }
 
     void Update()
     {
         if (Time.timeScale == 0) return; // paused
+        if (Keyboard.current.bKey.wasPressedThisFrame)
+        {
+            Building = !Building;
+            sound.Play(sound.switchGun, 0.5f);
+        }
+        ghost.enabled = false;
+        if (!Building) return;
+
         float scroll = Mouse.current.scroll.ReadValue().y;
         int step = scroll > 0 || Keyboard.current.eKey.wasPressedThisFrame ? 1
             : scroll < 0 || Keyboard.current.qKey.wasPressedThisFrame ? -1 : 0;
@@ -58,14 +70,15 @@ public class Builder : MonoBehaviour
 
         Vector2 mouse = Camera.main.ScreenToWorldPoint(Mouse.current.position.ReadValue());
         Vector2 cell = Cell(mouse);
-        ghost.enabled = player.wood >= Current.cost && Vector2.Distance(cell, transform.position) <= reach;
-        if (!ghost.enabled) return;
-
+        bool enoughWood = player.wood >= Current.cost;
+        bool ok = enoughWood && Vector2.Distance(cell, transform.position) <= reach && !Physics2D.OverlapBox(cell, Vector2.one * 0.9f, 0);
+        ghost.enabled = true;
         ghost.sprite = Current.prefab.GetComponent<SpriteRenderer>().sprite;
         ghost.transform.position = cell;
-        bool free = !Physics2D.OverlapBox(cell, Vector2.one * 0.9f, 0);
-        ghost.color = free ? canBuild : blocked;
-        if (free && Mouse.current.rightButton.wasPressedThisFrame)
+        ghost.color = ok ? canBuild : blocked;
+        if (!Mouse.current.leftButton.wasPressedThisFrame && !Mouse.current.rightButton.wasPressedThisFrame) return;
+        if (!enoughWood) hud.Toast("NOT ENOUGH WOOD");
+        if (ok)
         {
             player.wood -= Current.cost;
             Instantiate(Current.prefab, cell, Quaternion.identity);
@@ -75,6 +88,7 @@ public class Builder : MonoBehaviour
 
     void OnDisable()
     {
+        Building = false;
         if (ghost) ghost.enabled = false;
     }
 }

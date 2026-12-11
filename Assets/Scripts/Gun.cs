@@ -42,6 +42,7 @@ public class Gun : MonoBehaviour
 
     Sound sound;
     CameraShake shake;
+    Builder builder;
     SpriteRenderer flashSprite;
     public Sprite Speck { get; private set; } // a plain square, for sparks, casings and chips
     Vector3 heldRest;
@@ -54,6 +55,7 @@ public class Gun : MonoBehaviour
     {
         sound = FindAnyObjectByType<Sound>();
         shake = Camera.main.GetComponent<CameraShake>();
+        builder = GetComponentInParent<Builder>();
         flashSprite = flash.GetComponentInChildren<SpriteRenderer>(true);
         Speck = bulletPrefab.GetComponent<SpriteRenderer>().sprite;
         heldRest = held.transform.localPosition;
@@ -80,6 +82,7 @@ public class Gun : MonoBehaviour
                 sound.Play(sound.switchGun);
             }
 
+        if (builder.Building) return; // clicks build instead
         var fire = Mouse.current.leftButton;
         bool trigger = Current.automatic ? fire.isPressed : fire.wasPressedThisFrame;
         if (!trigger || Time.time < nextShot) return;
