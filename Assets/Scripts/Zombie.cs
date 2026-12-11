@@ -11,7 +11,8 @@ public class Zombie : MonoBehaviour
     public float groansPerSecond = 0.05f;
     public float hearingDistance = 15f; // groans fade out with distance and are silent beyond this
     public float forgetDistance = 50f;  // zombies this far from the player vanish
-    public SpriteRenderer sprite;       // faces the camera, flips to look left or right
+    public SpriteRenderer sprite;       // the zombie seen from above, turned to face where it walks
+    public float sway = 10f;            // degrees it rocks from side to side as it shambles
     public Decal bloodPrefab;
 
     Rigidbody2D body;
@@ -37,6 +38,7 @@ public class Zombie : MonoBehaviour
             Destroy(gameObject);
         };
         walkTime = Random.value * 10; // so a crowd doesn't bob in step
+        sprite.transform.rotation = Quaternion.Euler(0, 0, Random.Range(0f, 360f)); // asleep, facing anywhere
     }
 
     void FixedUpdate()
@@ -56,9 +58,9 @@ public class Zombie : MonoBehaviour
 
         Vector2 dir = toPlayer.normalized;
         body.linearVelocity = dir * speed;
-        sprite.flipX = dir.x < 0;
         walkTime += Time.fixedDeltaTime;
-        sprite.transform.localPosition = new Vector3(0, Mathf.Abs(Mathf.Sin(walkTime * 9f)) * 0.05f, 0);
+        float facing = Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg + Mathf.Sin(walkTime * 4.5f) * sway;
+        sprite.transform.SetLocalPositionAndRotation(new Vector3(0, Mathf.Abs(Mathf.Sin(walkTime * 9f)) * 0.05f, 0), Quaternion.Euler(0, 0, facing));
         if (Random.value < groansPerSecond * Time.fixedDeltaTime)
             sound.Play(sound.zombieGroan, 0.5f * Mathf.Clamp01(1 - toPlayer.magnitude / hearingDistance));
     }
