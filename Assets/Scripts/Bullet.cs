@@ -6,7 +6,7 @@ public class Bullet : MonoBehaviour
 
     void OnTriggerEnter2D(Collider2D other)
     {
-        if (other.isTrigger) return; // fly through pickups and other bullets
+        if (other.isTrigger || other.GetComponent<Barricade>()) return; // fly over pickups, other bullets and your own barricades
         if (other.TryGetComponent(out Health health)) health.Damage(damage);
         Destroy(gameObject);
     }

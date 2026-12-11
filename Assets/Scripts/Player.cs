@@ -24,6 +24,7 @@ public class Player : MonoBehaviour
     {
         enabled = false;
         GetComponentInChildren<Gun>().enabled = false;
+        GetComponent<BarricadeBuilder>().enabled = false;
         body.linearVelocity = Vector2.zero;
         Invoke(nameof(Restart), secondsBeforeRestart);
     }
