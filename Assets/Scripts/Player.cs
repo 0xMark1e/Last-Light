@@ -6,7 +6,7 @@ using UnityEngine.InputSystem;
 // along walls and stairs. Walk back down the stairs to leave. If the wall under you breaks, you fall and get hurt.
 public class Player : MonoBehaviour
 {
-    public float speed = 5f;
+    public float speed = 3.75f;
     public Transform aim;             // turns toward the mouse; holds the gun
     public SpriteRenderer sprite;     // the survivor seen from above, turned with the aim
     public SpriteRenderer gunSprite;

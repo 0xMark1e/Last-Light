@@ -4,4 +4,4 @@ City/        tiles from "Roguelike Modern City" by Kenney, www.kenney.nl
 Characters/  player.png, zombie.png and runner.png: top-down survivor and zombies drawn for Last Light in the palette of
              "Roguelike Characters" by Kenney, www.kenney.nl
 
-Sprites/     stairs, spikes, guns, blood and planks drawn for Last Light in the Kenney city palette
+Sprites/     stairs, walls, gates, spikes, guns, blood and planks drawn for Last Light in the Kenney city palette

@@ -125,7 +125,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c27bbee56cfa9194c87123302003cb8c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Zombie
-  speed: 2
+  speed: 5
   biteDamage: 1
   secondsBetweenBites: 1
   groansPerSecond: 0.05

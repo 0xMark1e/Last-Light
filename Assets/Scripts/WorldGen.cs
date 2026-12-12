@@ -18,6 +18,8 @@ public class WorldGen : MonoBehaviour
     public float gunChance = 0.05f; // chance that a piece of loot is a gun
     public int chopsPerTree = 3;    // wood a tree gives before it falls
 
+    public readonly FlowField toPlayer = new(), toBarricades = new(); // routes every zombie shares, see Zombie
+
     const int Grass = 888, Sidewalk = 741, Asphalt = 714, Dirt = 892, None = -1;
     const int LaneLineH = 750, LaneLineV = 787; // white dashes on the top / left edge of a tile, between the two lanes
     const int RoadWidth = 4, LotStart = 5, LotEnd = 22; // roads are two lanes of two tiles; sidewalks at 4 and 23
@@ -32,6 +34,7 @@ public class WorldGen : MonoBehaviour
 
     readonly Dictionary<int, TileBase> byId = new();
     readonly Dictionary<Vector2Int, GameObject> chunks = new();
+    readonly Dictionary<Vector2Int, Tilemap> solids = new(); // each block's Solid layer: houses, cars, trees
     readonly HashSet<string> taken = new(); // loot picked up today
     readonly HashSet<Vector2Int> felled = new(); // trees cut down, by world cell; they don't grow back
     readonly Dictionary<Vector2Int, int> chopped = new(); // chops taken by trees still standing
@@ -61,10 +64,14 @@ public class WorldGen : MonoBehaviour
         {
             Destroy(chunks[block]);
             chunks.Remove(block);
+            solids.Remove(block);
         }
     }
 
     public void Take(string lootId) => taken.Add(lootId);
+
+    // Something solid stands on this cell (a house, a car, a tree), so zombies have to walk around it
+    public bool Blocked(Vector2Int cell) => SolidAt(cell, out var local) is { } solid && solid.HasTile(local);
 
     // The nearest tree within reach of a spot, by world cell
     public bool FindTree(Vector2 near, float reach, out Vector2Int tree)
@@ -100,7 +107,7 @@ public class WorldGen : MonoBehaviour
     {
         var block = new Vector2Int(Mathf.FloorToInt((float)cell.x / Size), Mathf.FloorToInt((float)cell.y / Size));
         local = new Vector3Int(cell.x - block.x * Size, cell.y - block.y * Size, 0);
-        return chunks.TryGetValue(block, out var chunk) ? chunk.transform.Find("Solid").GetComponent<Tilemap>() : null;
+        return solids.GetValueOrDefault(block);
     }
 
     bool IsTree(Tilemap solid, Vector3Int local) =>
@@ -218,6 +225,7 @@ public class WorldGen : MonoBehaviour
         chunk.name = $"Block {block.x},{block.y}";
         Fill(chunk.transform.Find("Ground"), p.ground);
         Fill(chunk.transform.Find("Solid"), p.solid);
+        solids[block] = chunk.transform.Find("Solid").GetComponent<Tilemap>();
         Fill(chunk.transform.Find("Details"), p.detail);
 
         for (int i = 0; i < p.loot.Count; i++)

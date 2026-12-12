@@ -1,12 +1,12 @@
 using UnityEngine;
 
-// Stands still and harmless by day. At night walks straight at the player, groans, and bites the player
-// or anything the player built that it touches. Runners go for the nearest wall, stairs or gate instead, if there is one.
-// Sometimes drops ammo or wood when it dies. Zombies left far behind are removed.
-// ponytail: no pathfinding, zombies slide along whatever is in the way; add it if they get stuck behind buildings.
+// Stands still and harmless by day. At night walks at the player, around houses, cars and trees, groans, and bites
+// the player or anything the player built that it touches. Runners go for the nearest wall, stairs or gate instead,
+// if there is one. Sometimes drops ammo or wood when it dies. Zombies left far behind are removed.
+// ponytail: routes reach FlowField.Radius cells around the player; zombies farther out walk straight until they're closer.
 public class Zombie : MonoBehaviour
 {
-    public float speed = 2f;
+    public float speed = 5f;
     public int biteDamage = 1;
     public float secondsBetweenBites = 1f;
     public float groansPerSecond = 0.05f;
@@ -23,6 +23,7 @@ public class Zombie : MonoBehaviour
     Transform player;
     GameClock clock;
     Builder builder;
+    WorldGen world;
     Sound sound;
     float nextBite, walkTime;
 
@@ -32,6 +33,7 @@ public class Zombie : MonoBehaviour
         player = GameObject.FindWithTag("Player").transform;
         clock = FindAnyObjectByType<GameClock>();
         builder = FindAnyObjectByType<Builder>();
+        world = FindAnyObjectByType<WorldGen>();
         sound = FindAnyObjectByType<Sound>();
         var hud = FindAnyObjectByType<Hud>();
         var health = GetComponent<Health>();
@@ -64,15 +66,26 @@ public class Zombie : MonoBehaviour
         }
         if (transform.parent) transform.SetParent(null); // awake now: no longer belongs to the block it slept in
 
-        Vector2 dir = goesForBuildings && builder.NearestBarricade(body.position, out var barricade)
-            ? (barricade - body.position).normalized
-            : toPlayer.normalized;
+        Vector2 dir = Heading();
         body.linearVelocity = dir * speed;
         walkTime += Time.fixedDeltaTime;
         float facing = Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg + Mathf.Sin(walkTime * 4.5f) * sway;
         sprite.transform.SetLocalPositionAndRotation(new Vector3(0, Mathf.Abs(Mathf.Sin(walkTime * 9f)) * 0.05f, 0), Quaternion.Euler(0, 0, facing));
         if (Random.value < groansPerSecond * Time.fixedDeltaTime)
             sound.Play(sound.zombieGroan, 0.5f * Mathf.Clamp01(1 - toPlayer.magnitude / hearingDistance));
+    }
+
+    // Runners head for the nearest wall, stairs or gate, everyone else for the player. Both follow the routes around the
+    // town, and go straight at their target once it's in the next cell or there's no route.
+    Vector2 Heading()
+    {
+        Vector2 target = player.position;
+        bool barricade = goesForBuildings && builder.NearestBarricade(body.position, out target);
+        if (!barricade) target = player.position;
+        var routes = barricade ? world.toBarricades : world.toPlayer;
+        var centre = Builder.Cell(player.position);
+        if (routes.Stale(0.25f)) routes.Build(centre, barricade ? builder.Barricades() : new[] { centre }, world.Blocked);
+        return ((routes.Way(body.position, out var next) ? next : target) - body.position).normalized;
     }
 
     void OnCollisionStay2D(Collision2D hit)

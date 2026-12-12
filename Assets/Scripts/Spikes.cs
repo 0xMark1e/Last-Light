@@ -4,7 +4,7 @@ using UnityEngine;
 public class Spikes : MonoBehaviour
 {
     public int damage = 1;
-    public float secondsBetweenHits = 0.3f;
+    public float secondsBetweenHits = 0.6f;
 
     Health health;
     float nextHit;

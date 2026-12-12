@@ -611,7 +611,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9ce95b17cdfb9364885b2779cf1f314e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Player
-  speed: 5
+  speed: 3.75
   aim: {fileID: 1372511496}
   sprite: {fileID: 1253920101}
   gunSprite: {fileID: 249075224}

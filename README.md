@@ -8,7 +8,7 @@ Each day and each night lasts two minutes. See the sun come up after the fifth n
 
 During the day, walk over things to pick them up: ammo, wood, and with some luck a shotgun or a rifle. Trees give wood too if you stand next to one and hold F. Whatever you take comes back the next morning, so the same houses are worth checking again.
 
-When night falls, zombies come in from every side. Each night there are more of them and they're a bit faster. Now and then one drops ammo or wood when it dies.
+When night falls, zombies come in from every side, finding their way around houses, cars and trees. Even on the first night they're faster than you, so you can't outrun them, and each night there are more of them and they get a bit quicker. Now and then one drops ammo or wood when it dies.
 
 Watch out for runners, the swollen red ones. They sprint straight at your walls, stairs and gates (or at you, if you haven't built any) and blow up when they get there. A piece they hit loses half of what's left of its health. Shooting one also sets it off. The blast kills every zombie around it and takes 3 of your 5 health if you're standing close, so shoot them early.
 
@@ -20,7 +20,7 @@ Everything you build costs 1 wood:
 - Spikes hurt any zombie standing on them and wear down a bit with every hit.
 - Fire barrels light up the dark.
 
-Pieces turn to face you, so build them from the side you plan to defend.
+Walls, gates, spikes and barrels look the same from every side. Stairs turn so they lead up from the side you build them from.
 
 ### Controls
 
