@@ -4402,8 +4402,6 @@ MonoBehaviour:
   zombiePrefab: {fileID: 1070713154579785515, guid: 8a7fcab5a19aaa84f8378461946c8eb9, type: 3}
   runnerPrefab: {fileID: 1070713154579785515, guid: 22594406d0c24ff3b9bad5a6522aeac5, type: 3}
   runnerChance: 0.2
-  firstNightCount: 12
-  extraPerNight: 6
   spawnWindow: 0.75
   nearest: 14
   farthest: 18

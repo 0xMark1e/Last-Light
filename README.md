@@ -8,7 +8,7 @@ Each day and each night lasts two minutes. See the sun come up after the fifth n
 
 During the day, walk over things to pick them up: ammo, wood, and with some luck a shotgun or a rifle. Trees give wood too if you stand next to one and hold F. Whatever you take comes back the next morning, so the same houses are worth checking again.
 
-When night falls, zombies come in from every side, finding their way around houses, cars and trees. They move as fast as you do, so you can't outrun them, and each night there are more of them. Now and then one drops ammo or wood when it dies.
+When night falls, zombies come in from every side, finding their way around houses, cars and trees. They move as fast as you do, so you can't outrun them. The swarm grows every night: 15 zombies on the first, then 20, 30 and 50. The fifth night is saved for a boss fight that isn't in the game yet, so for now it stays quiet. Now and then one drops ammo or wood when it dies.
 
 Watch out for runners, the swollen red ones. They sprint straight at your walls, stairs and gates (or at you, if you haven't built any) and blow up when they get there. A piece they hit is destroyed outright. Shooting one also sets it off. The blast kills every zombie around it and takes 3 of your 5 health if you're standing close, so shoot them early.
 
