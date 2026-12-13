@@ -17,7 +17,7 @@ Everything you build costs 1 wood:
 - Walls block zombies. Climb onto them from stairs and the zombies can't reach you up there. If the wall under you breaks, you fall and get hurt.
 - Stairs lead up onto walls. You can walk through them, zombies can't.
 - Gates let you through and keep zombies out.
-- Spikes hurt any zombie standing on them and wear down quickly, a few zombies per set.
+- Spikes hurt any zombie standing on them but wear down fast: a set kills about one zombie before it breaks.
 - Fire barrels light up the dark.
 
 Walls, gates, spikes and barrels look the same from every side. Stairs turn so they lead up from the side you build them from.
