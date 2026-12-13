@@ -6,7 +6,7 @@ using UnityEngine;
 // ponytail: routes reach FlowField.Radius cells around the player; zombies farther out walk straight until they're closer.
 public class Zombie : MonoBehaviour
 {
-    public float speed = 5f;
+    public float speed = 3.75f;
     public int biteDamage = 1;
     public float secondsBetweenBites = 1f;
     public float groansPerSecond = 0.05f;

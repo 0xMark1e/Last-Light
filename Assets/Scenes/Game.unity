@@ -616,7 +616,7 @@ MonoBehaviour:
   sprite: {fileID: 1253920101}
   gunSprite: {fileID: 249075224}
   wood: 0
-  maxWood: 20
+  maxWood: 50
   climbHeight: 0.4
   secondsPerStep: 0.3
 --- !u!58 &207810900
@@ -2471,7 +2471,7 @@ MonoBehaviour:
   riflePrefab: {fileID: 929880134122665225, guid: 717a6778bbdd45a479346f7c0e73f56c, type: 3}
   seed: 0
   loadRadius: 1
-  gunChance: 0.05
+  gunChance: 0.15
 --- !u!4 &903062998
 Transform:
   m_ObjectHideFlags: 0
@@ -4274,7 +4274,7 @@ MonoBehaviour:
   bulletSpeed: 20
   bulletLifetime: 2
   ammo: 24
-  maxAmmo: 60
+  maxAmmo: 250
   flash: {fileID: 1664915520}
   held: {fileID: 249075224}
   flashSeconds: 0.05
@@ -4402,9 +4402,8 @@ MonoBehaviour:
   zombiePrefab: {fileID: 1070713154579785515, guid: 8a7fcab5a19aaa84f8378461946c8eb9, type: 3}
   runnerPrefab: {fileID: 1070713154579785515, guid: 22594406d0c24ff3b9bad5a6522aeac5, type: 3}
   runnerChance: 0.2
-  firstNightCount: 8
-  extraPerNight: 4
-  extraSpeedPerNight: 0.3
+  firstNightCount: 12
+  extraPerNight: 6
   spawnWindow: 0.75
   nearest: 14
   farthest: 18

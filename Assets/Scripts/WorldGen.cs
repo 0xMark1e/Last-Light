@@ -15,7 +15,7 @@ public class WorldGen : MonoBehaviour
     public Pickup ammoPrefab, woodPrefab, shotgunPrefab, riflePrefab;
     public int seed;                // 0 = a new town every run
     public int loadRadius = 1;      // blocks kept around the player's block in each direction
-    public float gunChance = 0.05f; // chance that a piece of loot is a gun
+    public float gunChance = 0.15f; // chance that a piece of loot is a gun
     public int chopsPerTree = 3;    // wood a tree gives before it falls
 
     public readonly FlowField toPlayer = new(), toBarricades = new(); // routes every zombie shares, see Zombie

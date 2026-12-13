@@ -30,7 +30,7 @@ public class Gun : MonoBehaviour
     public float bulletSpeed = 20f;
     public float bulletLifetime = 2f;
     public int ammo = 24;
-    public int maxAmmo = 60;
+    public int maxAmmo = 250;
     public GameObject flash; // muzzle flash sprite and light, shown for a moment per shot
     public SpriteRenderer held; // the gun in the player's hand
     public float flashSeconds = 0.05f;

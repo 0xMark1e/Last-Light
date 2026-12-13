@@ -1,14 +1,13 @@
 using UnityEngine;
 
-// Each night sends a wave of zombies, more and faster every night. They appear on a ring around the player,
+// Each night sends a wave of zombies, more every night. They appear on a ring around the player,
 // just outside what the camera shows, wherever there is room to stand. Some are runners, which blow up.
 public class Spawner : MonoBehaviour
 {
     public Zombie zombiePrefab, runnerPrefab;
     public float runnerChance = 0.2f;
-    public int firstNightCount = 8;
-    public int extraPerNight = 4;
-    public float extraSpeedPerNight = 0.3f;
+    public int firstNightCount = 12;
+    public int extraPerNight = 6;
     public float spawnWindow = 0.75f; // the wave trickles in over this share of the night
     public float nearest = 14f, farthest = 18f;
 
@@ -49,7 +48,6 @@ public class Spawner : MonoBehaviour
                 toldAboutRunners = true;
                 hud.Toast("RUNNER! IT BLOWS UP WALLS, SHOOT IT EARLY");
             }
-            zombie.speed += extraSpeedPerNight * (waveNight - 1);
             left--;
             nextSpawn += interval;
             return;

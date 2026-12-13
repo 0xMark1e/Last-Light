@@ -183,3 +183,4 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Spikes
   damage: 1
   secondsBetweenHits: 0.6
+  wear: 2

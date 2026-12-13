@@ -11,7 +11,7 @@ public class Player : MonoBehaviour
     public SpriteRenderer sprite;     // the survivor seen from above, turned with the aim
     public SpriteRenderer gunSprite;
     public int wood;
-    public int maxWood = 20;
+    public int maxWood = 50;
     public float climbHeight = 0.4f;  // how far up you are drawn when standing on a wall
     public float secondsPerStep = 0.3f;
     public float chopReach = 1.6f;

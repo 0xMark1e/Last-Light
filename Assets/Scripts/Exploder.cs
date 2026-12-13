@@ -3,7 +3,7 @@ using UnityEngine;
 using UnityEngine.Rendering.Universal;
 
 // A runner's swollen belly. It goes off when the runner dies (shot, spiked, or caught in another blast), when it runs
-// into a wall, stairs or gate (which loses half of the health it has left), or when it reaches the player.
+// into a wall, stairs or gate (which it destroys), or when it reaches the player.
 // The blast kills every zombie close by and costs the player half their health if they are close too.
 public class Exploder : MonoBehaviour
 {
@@ -37,7 +37,7 @@ public class Exploder : MonoBehaviour
         {
             if (piece.kind is not (Buildable.Kind.Wall or Buildable.Kind.Stairs or Buildable.Kind.Gate)) return;
             var barricade = piece.GetComponent<Health>();
-            barricade.Damage(Mathf.CeilToInt(barricade.Current / 2f));
+            barricade.Damage(barricade.Current);
         }
         else if (!hit.collider.CompareTag("Player")) return;
         health.Damage(health.Current); // dying sets off the blast
